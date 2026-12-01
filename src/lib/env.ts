@@ -16,6 +16,8 @@ const shared = {
     NODE_ENV: z
         .enum(["development", "production", "test"])
         .default("development"),
+    // Encrypts the admin session cookie. Optional on a dev machine.
+    SESSION_SECRET: z.string().min(32).optional(),
 };
 
 const arcgis = {
@@ -27,12 +29,19 @@ const arcgis = {
 const schema = z.discriminatedUnion("ARCGIS_DATA", [
     z.object({ ...shared, ARCGIS_DATA: z.literal("fake") }),
     z.object({ ...shared, ...arcgis, ARCGIS_DATA: z.literal("dev") }),
-    z.object({ ...shared, ...arcgis, ARCGIS_DATA: z.literal("prod") }),
+    z.object({
+        ...shared,
+        ...arcgis,
+        SESSION_SECRET: z.string().min(32),
+        ARCGIS_DATA: z.literal("prod"),
+    }),
 ]);
 
 const result = schema.safeParse({
     ...process.env,
     ARCGIS_DATA: process.env.ARCGIS_DATA || "fake",
+    // An empty line copied from .env.example counts as not set.
+    SESSION_SECRET: process.env.SESSION_SECRET || undefined,
 });
 
 if (!result.success) {

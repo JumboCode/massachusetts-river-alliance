@@ -14,6 +14,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
     agentRules: false,
     cacheComponents: true,
+    // Lets requireAdmin() call unauthorized().
+    experimental: { authInterrupts: true },
     partialPrefetching: true,
     turbopack: {
         rules: {
