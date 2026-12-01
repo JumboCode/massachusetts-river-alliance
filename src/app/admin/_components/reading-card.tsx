@@ -13,12 +13,14 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Reading, Status } from "@/lib/arcgis/schemas";
 import { SITES } from "@/lib/sites";
+import { StatusDropdown } from "./status-dropdown";
 import { cn } from "@/lib/utils";
 
 export function ReadingCard({
     reading,
     checked,
     onCheckedChange,
+    onStatusChange,
 }: {
     reading: Reading;
     expanded: boolean;
@@ -33,10 +35,10 @@ export function ReadingCard({
     return (
         <div
             className={cn(
-                "flex items-center gap-3 py-3 pr-3.5 pl-6",
+                "flex items-center gap-3 border-b py-3 pr-3.5 pl-6",
                 checked
-                    ? "rounded-xl bg-accent"
-                    : "border-b border-border bg-card",
+                    ? "rounded-xl border-transparent bg-accent"
+                    : "border-border bg-card",
             )}
         >
             <Checkbox
@@ -48,6 +50,7 @@ export function ReadingCard({
             <span className="ml-auto text-body text-foreground">
                 {reading.gageHeightFt.toFixed(2)} ft
             </span>
+            <StatusDropdown status={reading.status} onChange={onStatusChange} />
         </div>
     );
 }
