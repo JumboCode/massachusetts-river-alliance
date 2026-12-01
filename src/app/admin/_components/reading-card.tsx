@@ -52,8 +52,14 @@ export function ReadingCard({
             )}
         >
             <div
+                onClick={(event) => {
+                    // Buttons and menu items handle their own clicks.
+                    const target = event.target as Element;
+                    if (target.closest("button, [role^='menuitem']")) return;
+                    onToggleExpand();
+                }}
                 className={cn(
-                    "flex h-18 items-center gap-3 py-3 pr-3.5 pl-6",
+                    "flex h-18 cursor-pointer items-center gap-3 py-3 pr-3.5 pl-6",
                     checked ? "rounded-xl bg-accent" : "bg-card",
                 )}
             >
