@@ -20,6 +20,7 @@ export function ReadingCard({
     reading,
     checked,
     onCheckedChange,
+    onStatusChange,
 }: {
     reading: Reading;
     expanded: boolean;

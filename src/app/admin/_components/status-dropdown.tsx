@@ -1,6 +1,6 @@
 /***************************************************************
  *
- *        src\app\admin\_components\status-dropdown.tsx
+ *        src/app/admin/_components/status-dropdown.tsx
  *
  *         Author: Helen, Caitlyn
  *           Date: 11/17/2026
@@ -33,17 +33,18 @@ export function StatusDropdown({
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
+                aria-label={`Status: ${LABEL[status]}`}
                 className={cn(
                     badgeVariants({
                         variant: VARIANT[status],
                     }),
-                    "w-30 flex justify-between rounded-lg border-none h-7",
+                    "w-24.25 justify-between pr-2 [&[data-state=open]>svg]:rotate-180",
                 )}
             >
                 {LABEL[status]}
                 <ChevronDownIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" sideOffset={6} className="w-33">
                 <DropdownMenuRadioGroup
                     value={status}
                     onValueChange={(value) => {
