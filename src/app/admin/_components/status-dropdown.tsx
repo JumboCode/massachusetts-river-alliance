@@ -19,20 +19,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { badgeVariants } from "@/components/ui/badge";
 import { STATUSES, type Status } from "@/lib/arcgis/schemas";
+import { LABEL, VARIANT } from "@/components/status-badge";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const STATUS_BADGE_VARIANT = {
-    pending: "warning",
-    approved: "success",
-    rejected: "destructive",
-} as const satisfies Record<Status, "warning" | "success" | "destructive">;
-
-const STATUS_LABEL: Record<Status, string> = {
-    pending: "Pending",
-    approved: "Approved",
-    rejected: "Rejected",
-};
 
 export function StatusDropdown({
     status,
@@ -46,12 +35,12 @@ export function StatusDropdown({
             <DropdownMenuTrigger
                 className={cn(
                     badgeVariants({
-                        variant: STATUS_BADGE_VARIANT[status],
+                        variant: VARIANT[status],
                     }),
-                    "w-30 flex justify-between rounded-lg border-none py-3.5",
+                    "w-30 flex justify-between rounded-lg border-none h-7",
                 )}
             >
-                {STATUS_LABEL[status]}
+                {LABEL[status]}
                 <ChevronDownIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -66,7 +55,7 @@ export function StatusDropdown({
                 >
                     {STATUSES.map((option) => (
                         <DropdownMenuRadioItem key={option} value={option}>
-                            {STATUS_LABEL[option]}
+                            {LABEL[option]}
                         </DropdownMenuRadioItem>
                     ))}
                 </DropdownMenuRadioGroup>
