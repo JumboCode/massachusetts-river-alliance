@@ -2,7 +2,7 @@
  *
  *        src/app/admin/_components/reading-card.tsx
  *
- *         Author: Bethiah, Vienna
+ *         Author: Zander, Aray, Will, Grant, Bethiah, Vienna
  *           Date: 11/14/2026
  *
  *        Summary: One reading in the review list, with its details
@@ -10,6 +10,7 @@
  *
  **************************************************************/
 
+import { Checkbox } from "@/components/ui/checkbox";
 import type { Reading, Status } from "@/lib/arcgis/schemas";
 import { SITES } from "@/lib/sites";
 import { formatMassTime } from "@/lib/time";
@@ -17,6 +18,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ReadingDetails } from "./reading-details";
+import { StatusDropdown } from "./status-dropdown";
 
 const STATUS_LABELS: Record<Status, string> = {
     pending: "Pending review",
@@ -28,6 +30,9 @@ export function ReadingCard({
     reading,
     expanded,
     onToggleExpand,
+    checked,
+    onCheckedChange,
+    onStatusChange,
 }: {
     reading: Reading;
     expanded: boolean;
@@ -38,49 +43,63 @@ export function ReadingCard({
 }) {
     const siteName =
         SITES.find((s) => s.id === reading.siteId)?.name ?? reading.siteId;
+    const detailsId = `reading-details-${reading.id}`;
     return (
         <div
             className={cn(
-                "flex flex-col bg-card",
-                !expanded && "border-b border-border",
+                "flex flex-col border-b",
+                checked || expanded ? "border-transparent" : "border-border",
             )}
         >
-            <div className="flex items-center gap-3 px-6 py-4 rounded-card">
+            <div
+                className={cn(
+                    "flex items-center gap-3 py-3 pr-3.5 pl-6",
+                    checked ? "rounded-xl bg-accent" : "bg-card",
+                )}
+            >
+                <Checkbox
+                    checked={checked}
+                    onCheckedChange={onCheckedChange}
+                    aria-label={`Select reading: ${siteName}, ${reading.gageHeightFt.toFixed(2)} ft`}
+                />
                 <div className="flex flex-col">
-                    <span className="text-body text-foreground font-medium">
+                    <span className="text-body font-medium text-foreground">
                         {siteName}
                     </span>
-                    <span className="text-body text-muted-foreground text-meta">
+                    <span className="text-meta text-muted-foreground">
                         {formatMassTime(reading.observedAt)}
                         {" | "}
                         {STATUS_LABELS[reading.status]}
                     </span>
                 </div>
 
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-3">
                     <span className="text-body font-medium text-foreground">
                         {reading.gageHeightFt.toFixed(2)} ft
                     </span>
-
+                    <StatusDropdown
+                        status={reading.status}
+                        onChange={onStatusChange}
+                    />
                     <Button
                         type="button"
                         size="icon-sm"
                         aria-label="Show details"
-                        onClick={onToggleExpand}
                         aria-expanded={expanded}
-                        className="bg-transparent! text-muted-foreground shadow-none hover:bg-transparent! hover:text-foreground aria-expanded:bg-transparent!"
+                        aria-controls={detailsId}
+                        onClick={onToggleExpand}
+                        className="border-0 bg-transparent! text-muted-foreground shadow-none hover:bg-transparent! hover:text-foreground aria-expanded:bg-transparent!"
                     >
                         <ChevronDown
                             className={cn(
                                 "transition-transform",
                                 expanded && "rotate-180",
-                                "group-hover/button:stroke-3",
                             )}
                         />
                     </Button>
                 </div>
             </div>
-            {expanded && <ReadingDetails reading={reading} />}
+            {expanded && <ReadingDetails id={detailsId} reading={reading} />}
         </div>
     );
 }

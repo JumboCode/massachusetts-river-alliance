@@ -12,13 +12,13 @@
 import { Badge } from "@/components/ui/badge";
 import type { Status } from "@/lib/arcgis/schemas";
 
-const VARIANT = {
+export const VARIANT = {
     pending: "warning",
     approved: "success",
     rejected: "destructive",
 } as const satisfies Record<Status, string>;
 
-const LABEL: Record<Status, string> = {
+export const LABEL: Record<Status, string> = {
     pending: "Pending",
     approved: "Approved",
     rejected: "Rejected",
