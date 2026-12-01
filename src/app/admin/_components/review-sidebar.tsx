@@ -11,6 +11,7 @@
 
 import { Button } from "@/components/ui/button";
 import type { Status } from "@/lib/arcgis/schemas";
+import { cn } from "@/lib/utils";
 
 export function ReviewSidebar({
     status,
@@ -28,30 +29,43 @@ export function ReviewSidebar({
         ["all", "All readings"],
     ];
     return (
-        <nav className="flex flex-col p-4">
-            <p
-                className="mb-6 text-muted-foreground text-field-label
-            "
-            >
-                READING STATUS
-            </p>
+        <nav
+            aria-label="Reading status"
+            className="flex flex-col gap-6 px-4 py-6"
+        >
+            <h2 className="text-label text-muted-foreground uppercase">
+                Reading status
+            </h2>
             <div className="flex flex-col gap-2">
-                {statusOptions.map(([value, label]) => (
-                    <Button
-                        key={value}
-                        variant="ghost"
-                        aria-current={status === value ? "page" : undefined}
-                        className={
-                            status === value
-                                ? "justify-between text-body bg-accent"
-                                : "justify-between text-body"
-                        }
-                        onClick={() => onStatusChange(value)}
-                    >
-                        {label}
-                        <span>{counts[value]}</span>
-                    </Button>
-                ))}
+                {statusOptions.map(([value, label]) => {
+                    const active = status === value;
+                    return (
+                        <Button
+                            key={value}
+                            variant="ghost"
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                                "h-12 w-52.5 justify-start gap-2.5 rounded-control p-3",
+                                active
+                                    ? "bg-accent hover:bg-accent"
+                                    : "hover:bg-accent/50",
+                            )}
+                            onClick={() => onStatusChange(value)}
+                        >
+                            <span className="w-37 truncate text-left text-body">
+                                {label}
+                            </span>
+                            <span
+                                className={cn(
+                                    "w-7 text-right text-ui font-normal tabular-nums",
+                                    !active && "text-muted-foreground",
+                                )}
+                            >
+                                {counts[value]}
+                            </span>
+                        </Button>
+                    );
+                })}
             </div>
         </nav>
     );
