@@ -24,9 +24,15 @@ import Image from "next/image";
 import { formatMassTime } from "@/lib/time";
 import type { Reading } from "@/lib/arcgis/schemas";
 
-export function ReadingDetails({ reading }: { reading: Reading }) {
+export function ReadingDetails({
+    id,
+    reading,
+}: {
+    id: string;
+    reading: Reading;
+}) {
     return (
-        <div className="flex flex-col gap-6 rounded-xl bg-muted p-3.5">
+        <div id={id} className="flex flex-col gap-6 rounded-xl bg-muted p-3.5">
             <div className="flex gap-4.5">
                 <div className="flex w-36.25 flex-col gap-0.5">
                     <p className="text-field-label uppercase text-label-foreground">
