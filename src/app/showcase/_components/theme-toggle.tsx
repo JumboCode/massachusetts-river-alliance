@@ -10,25 +10,33 @@
  **************************************************************/
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
+type Theme = "lofi" | "hifi";
+
 export default function ThemeToggle() {
-    function changeTheme(theme: "lofi" | "hifi") {
-        document.documentElement.dataset.theme = theme;
+    const [theme, setTheme] = useState<Theme>("hifi");
+
+    function changeTheme(next: Theme) {
+        document.documentElement.dataset.theme = next;
+        setTheme(next);
     }
 
     return (
-        <div className="inline-flex w-fit rounded-lg border bg-muted p-1">
+        <div className="flex gap-2">
             <Button
+                variant={theme === "lofi" ? "default" : "outline"}
+                aria-pressed={theme === "lofi"}
                 onClick={() => changeTheme("lofi")}
-                className="rounded-md px-5 py-2 text-body font-medium"
             >
                 Lo-fi
             </Button>
 
             <Button
+                variant={theme === "hifi" ? "default" : "outline"}
+                aria-pressed={theme === "hifi"}
                 onClick={() => changeTheme("hifi")}
-                className="rounded-md px-5 py-2 text-body font-medium"
             >
                 Hi-fi
             </Button>

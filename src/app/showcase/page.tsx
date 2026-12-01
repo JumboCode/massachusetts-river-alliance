@@ -9,11 +9,23 @@
  *
  **************************************************************/
 import { notFound } from "next/navigation";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import { PlusIcon } from "lucide-react";
 import ThemeToggle from "./_components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { StatusBadge } from "@/components/status-badge";
-import type { Status } from "@/lib/arcgis/schemas";
+import { STATUSES } from "@/lib/arcgis/schemas";
 
 export default function Showcase() {
     if (process.env.NODE_ENV === "production") notFound();
@@ -21,14 +33,11 @@ export default function Showcase() {
     return (
         <main className="min-h-screen bg-background px-8 py-10 md:px-12">
             <div className="mx-auto max-w-7xl space-y-12">
-                {/* Header */}
                 <div className="flex flex-col gap-5 border-b pb-8">
                     <div>
-                        <h1 className="text-title font-semibold tracking-tight">
-                            Showcase
-                        </h1>
+                        <h1 className="font-heading text-title">Showcase</h1>
                         <p className="mt-2 text-body text-muted-foreground">
-                            Tokens and components from Figma. Development only.
+                            Tokens and components from the Figma. Dev only.
                         </p>
                     </div>
 
@@ -39,7 +48,7 @@ export default function Showcase() {
                     <ColorGrid />
                 </Section>
 
-                <Section title="Typography">
+                <Section title="Type">
                     <TypographyGrid />
                 </Section>
 
@@ -47,12 +56,20 @@ export default function Showcase() {
                     <RadiusGrid />
                 </Section>
 
-                <Section title="Button Variants">
+                <Section title="Button">
                     <ButtonGrid />
                 </Section>
 
-                <Section title="Status Badges">
+                <Section title="StatusBadge">
                     <StatusBadgeGrid />
+                </Section>
+
+                <Section title="Card">
+                    <CardExample />
+                </Section>
+
+                <Section title="Form fields">
+                    <FormFieldGrid />
                 </Section>
             </div>
         </main>
@@ -68,9 +85,7 @@ function Section({ title, children }: SectionProps) {
     return (
         <section className="space-y-6">
             <div className="border-b pb-3">
-                <h2 className="text-heading font-semibold tracking-tight">
-                    {title}
-                </h2>
+                <h2 className="font-heading text-heading">{title}</h2>
             </div>
 
             {children}
@@ -80,42 +95,50 @@ function Section({ title, children }: SectionProps) {
 
 function ColorGrid() {
     const colorTokens = [
-        "background",
-        "foreground",
-        "card",
-        "card-foreground",
-        "primary",
-        "primary-foreground",
-        "primary-hover",
-        "accent",
-        "destructive",
-        "muted",
-        "muted-foreground",
-        "success",
-        "warning",
-        "border",
-        "input",
-        "ring",
-        "chart-1",
+        ["background", "bg-background"],
+        ["foreground", "bg-foreground"],
+        ["card", "bg-card"],
+        ["card-foreground", "bg-card-foreground"],
+        ["popover", "bg-popover"],
+        ["popover-foreground", "bg-popover-foreground"],
+        ["primary", "bg-primary"],
+        ["primary-foreground", "bg-primary-foreground"],
+        ["primary-hover", "bg-primary-hover"],
+        ["accent", "bg-accent"],
+        ["accent-foreground", "bg-accent-foreground"],
+        ["destructive", "bg-destructive"],
+        ["muted", "bg-muted"],
+        ["muted-foreground", "bg-muted-foreground"],
+        ["label-foreground", "bg-label-foreground"],
+        ["success", "bg-success"],
+        ["success-foreground", "bg-success-foreground"],
+        ["approve", "bg-approve"],
+        ["warning", "bg-warning"],
+        ["warning-foreground", "bg-warning-foreground"],
+        ["danger", "bg-danger"],
+        ["danger-foreground", "bg-danger-foreground"],
+        ["border", "bg-border"],
+        ["input", "bg-input"],
+        ["ring", "bg-ring"],
+        ["chart-1", "bg-chart-1"],
     ];
 
     return (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {colorTokens.map((token) => (
+            {colorTokens.map(([token, className]) => (
                 <div
                     key={token}
                     className="space-y-2 rounded-lg border bg-card p-3"
                 >
                     <div
-                        className="h-16 w-full rounded-md border"
-                        style={{
-                            backgroundColor: `var(--${token})`,
-                        }}
+                        className={`h-16 w-full rounded-md border ${className}`}
                     />
 
                     <p className="text-body font-semibold">{token}</p>
 
-                    <p className="text-meta text-muted-foreground">{token}</p>
+                    <p className="text-meta text-muted-foreground">
+                        {className}
+                    </p>
                 </div>
             ))}
         </div>
@@ -124,70 +147,52 @@ function ColorGrid() {
 
 function TypographyGrid() {
     const typographyTokens = [
-        "font-family-sans",
-        "font-family-heading",
-        "text-label",
-        "text-field-label",
-        "text-meta",
-        "text-button",
-        "text-ui",
-        "text-body",
-        "text-mobile-input",
-        "text-section",
-        "text-heading",
-        "text-title",
-        "text-display",
-        "text-reading",
+        ["text-label", "Table headers and small tags"],
+        ["text-field-label", "Form field labels"],
+        ["text-meta", "Helper text, timestamps, small buttons"],
+        ["text-button", "Large buttons"],
+        ["text-ui", "Badges, toolbars and menus"],
+        ["text-body", "Body text and desktop inputs"],
+        ["text-mobile-input", "Inputs on phones (16px stops iOS zoom)"],
+        ["text-section", "Card and section titles"],
+        ["text-heading", "Dialog and panel headings"],
+        ["text-title", "Page titles"],
+        ["text-display", "Login page title"],
+        ["text-reading", "Gage height in the map popup"],
     ];
 
     return (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {typographyTokens.map((token) => {
-                const isFont = token.startsWith("font-");
-
-                return (
-                    <div
-                        key={token}
-                        className="flex flex-col justify-between gap-5 rounded-lg border bg-card p-5"
-                    >
-                        <div>
-                            <p className="text-body font-semibold">{token}</p>
-                            <p className="text-meta text-muted-foreground">
-                                {isFont ? "Font family" : "Font size"}
-                            </p>
-                        </div>
-
-                        <div className="flex min-h-20 items-center">
-                            <p
-                                style={
-                                    isFont
-                                        ? { fontFamily: `var(--${token})` }
-                                        : { fontSize: `var(--${token})` }
-                                }
-                            >
-                                Aa Bb Cc 123
-                            </p>
-                        </div>
-
-                        <p className="border-t pt-3 text-meta text-muted-foreground">
-                            {token}
+            {typographyTokens.map(([token, usage]) => (
+                <div
+                    key={token}
+                    className="flex flex-col justify-between gap-5 rounded-lg border bg-card p-5"
+                >
+                    <div>
+                        <p className="text-body font-semibold">{token}</p>
+                        <p className="text-meta text-muted-foreground">
+                            {usage}
                         </p>
                     </div>
-                );
-            })}
+
+                    <div className="flex min-h-20 items-center">
+                        <p className={token}>Aa Bb Cc 123</p>
+                    </div>
+                </div>
+            ))}
         </div>
     );
 }
+
 function RadiusGrid() {
     const radiusTokens = [
-        "radius",
-        "radius-button",
-        "radius-control",
-        "radius-card",
-        "radius-sm",
-        "radius-md",
-        "radius-lg",
-        "radius-xl",
+        "rounded-button",
+        "rounded-control",
+        "rounded-card",
+        "rounded-sm",
+        "rounded-md",
+        "rounded-lg",
+        "rounded-xl",
     ];
 
     return (
@@ -198,20 +203,10 @@ function RadiusGrid() {
                     className="space-y-4 rounded-lg border bg-card p-5"
                 >
                     <div className="flex h-36 items-center justify-center rounded-md bg-muted">
-                        <div
-                            className="h-24 w-40 bg-primary"
-                            style={{
-                                borderRadius: `var(--${token})`,
-                            }}
-                        />
+                        <div className={`size-24 bg-primary ${token}`} />
                     </div>
 
-                    <div>
-                        <p className="text-body font-semibold">{token}</p>
-                        <p className="mt-1 text-meta text-muted-foreground">
-                            {token}
-                        </p>
-                    </div>
+                    <p className="text-body font-semibold">{token}</p>
                 </div>
             ))}
         </div>
@@ -219,7 +214,7 @@ function RadiusGrid() {
 }
 
 function ButtonGrid() {
-    const variants = ["default", "outline", "destructive"] as const;
+    const variants = ["default", "outline", "approve", "destructive"] as const;
 
     return (
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
@@ -228,11 +223,21 @@ function ButtonGrid() {
                     key={variant}
                     className="flex flex-col items-center justify-center gap-5 rounded-lg border bg-card p-6"
                 >
-                    <Button variant={variant}>Button</Button>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        <Button variant={variant}>Button</Button>
+                        <Button variant={variant} size="lg">
+                            Button
+                        </Button>
+                        <Button
+                            variant={variant}
+                            size="icon-sm"
+                            aria-label="Add"
+                        >
+                            <PlusIcon />
+                        </Button>
+                    </div>
 
-                    <p className="text-body font-medium capitalize">
-                        {variant}
-                    </p>
+                    <p className="text-body font-medium">{variant}</p>
                 </div>
             ))}
         </div>
@@ -240,22 +245,68 @@ function ButtonGrid() {
 }
 
 function StatusBadgeGrid() {
-    const statuses: Status[] = ["pending", "approved", "rejected"];
-
     return (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {statuses.map((status) => (
+            {STATUSES.map((status) => (
                 <div
                     key={status}
                     className="flex flex-col items-center justify-center gap-4 rounded-lg border bg-card p-8"
                 >
                     <StatusBadge status={status} />
 
-                    <p className="text-body font-semibold capitalize">
-                        {status}
-                    </p>
+                    <p className="text-body font-semibold">{status}</p>
                 </div>
             ))}
+        </div>
+    );
+}
+
+function CardExample() {
+    return (
+        <Card className="max-w-sm">
+            <CardHeader>
+                <CardTitle>Card title</CardTitle>
+                <CardDescription>Card description</CardDescription>
+            </CardHeader>
+            <CardContent>Card content</CardContent>
+        </Card>
+    );
+}
+
+function FormFieldGrid() {
+    return (
+        <div className="grid max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
+            <Field>
+                <FieldLabel htmlFor="showcase-input">Input</FieldLabel>
+                <Input id="showcase-input" placeholder="Placeholder" />
+            </Field>
+
+            <Field data-invalid="true">
+                <FieldLabel htmlFor="showcase-input-error">
+                    Input (error)
+                </FieldLabel>
+                <Input
+                    id="showcase-input-error"
+                    aria-invalid="true"
+                    aria-describedby="showcase-input-error-message"
+                />
+                <FieldError id="showcase-input-error-message">
+                    This field is required
+                </FieldError>
+            </Field>
+
+            <Field>
+                <FieldLabel htmlFor="showcase-select">NativeSelect</FieldLabel>
+                <NativeSelect id="showcase-select" className="w-full">
+                    <option>Option 1</option>
+                    <option>Option 2</option>
+                </NativeSelect>
+            </Field>
+
+            <Field>
+                <FieldLabel htmlFor="showcase-textarea">Textarea</FieldLabel>
+                <Textarea id="showcase-textarea" placeholder="Placeholder" />
+            </Field>
         </div>
     );
 }
