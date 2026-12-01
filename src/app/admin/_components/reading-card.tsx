@@ -39,7 +39,12 @@ export function ReadingCard({
     const siteName =
         SITES.find((s) => s.id === reading.siteId)?.name ?? reading.siteId;
     return (
-        <div className="border-b border-muted-foreground/20 flex flex-col">
+        <div
+            className={cn(
+                "flex flex-col bg-card",
+                !expanded && "border-b border-border",
+            )}
+        >
             <div className="flex items-center gap-3 px-6 py-4 rounded-card">
                 <div className="flex flex-col">
                     <span className="text-body text-foreground font-medium">

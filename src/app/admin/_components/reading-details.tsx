@@ -20,16 +20,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { formatMassTime } from "@/lib/time";
 import type { Reading } from "@/lib/arcgis/schemas";
 
 export function ReadingDetails({ reading }: { reading: Reading }) {
     return (
-        <Card className="p-6  bg-muted">
-            <div className="flex gap-10">
-                <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-6 rounded-xl bg-muted p-3.5">
+            <div className="flex gap-4.5">
+                <div className="flex flex-col gap-0.5 w-36.25">
                     <p className="text-field-label uppercase text-label-foreground">
                         GAGE HEIGHT
                     </p>
@@ -37,7 +36,7 @@ export function ReadingDetails({ reading }: { reading: Reading }) {
                         {reading.gageHeightFt.toFixed(2)} ft
                     </p>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-0.5">
                     <p className="text-field-label uppercase text-label-foreground">
                         OBSERVED
                     </p>
@@ -47,7 +46,7 @@ export function ReadingDetails({ reading }: { reading: Reading }) {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-0.5">
                 <p className="text-field-label uppercase text-label-foreground">
                     FIELD NOTE
                 </p>
@@ -56,13 +55,13 @@ export function ReadingDetails({ reading }: { reading: Reading }) {
                 </p>
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-0.5">
                 <p className="text-field-label uppercase text-label-foreground">
                     PHOTO
                 </p>
 
                 {reading.photoUrl ? (
-                    <div className="relative h-24 w-32 overflow-hidden rounded-control">
+                    <div className="relative h-24 w-33.25 overflow-hidden">
                         <Dialog>
                             <DialogTrigger
                                 aria-label="Enlarge photo"
@@ -99,6 +98,6 @@ export function ReadingDetails({ reading }: { reading: Reading }) {
                     </p>
                 )}
             </div>
-        </Card>
+        </div>
     );
 }
