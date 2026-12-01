@@ -35,10 +35,10 @@ export function ReadingCard({
     return (
         <div
             className={cn(
-                "flex items-center gap-3 py-3 pr-3.5 pl-6",
+                "flex items-center gap-3 border-b py-3 pr-3.5 pl-6",
                 checked
-                    ? "rounded-xl bg-accent"
-                    : "border-b border-border bg-card",
+                    ? "rounded-xl border-transparent bg-accent"
+                    : "border-border bg-card",
             )}
         >
             <Checkbox
