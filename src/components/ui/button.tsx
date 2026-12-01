@@ -27,6 +27,7 @@ const buttonVariants = cva(
                     "border-approve bg-approve text-foreground hover:border-approve/90 hover:bg-approve/90",
                 destructive:
                     "border-destructive bg-destructive text-foreground hover:border-destructive/90 hover:bg-destructive/90 focus-visible:border-destructive focus-visible:ring-destructive/20",
+                ghost: "text-foreground hover:bg-accent aria-expanded:bg-accent",
             },
             size: {
                 "default": "h-9 px-4 text-meta font-semibold",

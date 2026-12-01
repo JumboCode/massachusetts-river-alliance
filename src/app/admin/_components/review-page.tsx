@@ -2,7 +2,7 @@
  *
  *        src/app/admin/_components/review-page.tsx
  *
- *         Author: Zander, Aray, Will, Grant
+ *         Author: Zander, Aray, Will, Grant, Tanish, Micah
  *           Date: 11/10/2026
  *
  *        Summary: Review page layout and state: status tab, filters,
@@ -19,6 +19,7 @@
 import { useState } from "react";
 import type { Reading, Status } from "@/lib/arcgis/schemas";
 import { ReadingCard } from "./reading-card";
+import { ReviewSidebar } from "./review-sidebar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "./bulk-action-bar";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,15 @@ export function ReviewPage({
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const counts = {
+        pending: readings.filter((reading) => reading.status === "pending")
+            .length,
+        approved: readings.filter((reading) => reading.status === "approved")
+            .length,
+        rejected: readings.filter((reading) => reading.status === "rejected")
+            .length,
+        all: readings.length,
+    };
 
     function updateStatus(ids: string[], next: Status) {
         setReadings((prev) =>
@@ -74,7 +84,13 @@ export function ReviewPage({
     return (
         <main className="flex min-h-0 flex-1">
             {/* Sidebar */}
-            <aside className="w-60.5 shrink-0 bg-muted"></aside>
+            <aside className="w-60.5 shrink-0 bg-muted">
+                <ReviewSidebar
+                    status={status}
+                    counts={counts}
+                    onStatusChange={changeTab}
+                />
+            </aside>
 
             <section className="flex w-150.75 shrink-0 flex-col bg-muted pr-2 pb-3">
                 {/* Select all and filters */}
