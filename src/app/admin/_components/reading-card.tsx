@@ -53,7 +53,7 @@ export function ReadingCard({
         >
             <div
                 className={cn(
-                    "flex items-center gap-3 py-3 pr-3.5 pl-6",
+                    "flex h-18 items-center gap-3 py-3 pr-3.5 pl-6",
                     checked ? "rounded-xl bg-accent" : "bg-card",
                 )}
             >
