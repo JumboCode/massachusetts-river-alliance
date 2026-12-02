@@ -3,7 +3,6 @@
  *        src/app/admin/_components/review-filters.tsx
  *
  *         Author: Tycho, Michele
- *         Edited:
  *           Date: 11/17/2026
  *
  *        Summary: TODO
