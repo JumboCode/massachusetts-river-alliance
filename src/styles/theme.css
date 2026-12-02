@@ -50,6 +50,7 @@
 
     --font-family-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     --font-family-heading: var(--font-family-sans);
+    --font-family-label: var(--font-family-sans);
 }
 
 @theme {
@@ -153,6 +154,7 @@
     --chart-1: #1b4965;
 
     --font-family-heading: var(--font-montserrat), var(--font-family-sans);
+    --font-family-label: var(--font-lato), var(--font-family-sans);
 
     --text-label: 11px;
     --text-label--line-height: calc(14 / 11);

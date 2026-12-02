@@ -9,6 +9,7 @@
  *
  **************************************************************/
 import { notFound } from "next/navigation";
+import { env } from "@/lib/env";
 import type { ReactNode } from "react";
 import { PlusIcon } from "lucide-react";
 import ThemeToggle from "./_components/theme-toggle";
@@ -28,7 +29,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { STATUSES } from "@/lib/arcgis/schemas";
 
 export default function Showcase() {
-    if (process.env.NODE_ENV === "production") notFound();
+    if (env.NODE_ENV === "production") notFound();
 
     return (
         <main className="min-h-screen bg-background px-8 py-10 md:px-12">

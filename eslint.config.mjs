@@ -80,6 +80,11 @@ const ARCGIS_IMPORT_BANS = [
         group: ["@esri/arcgis-rest-*"],
         message: "Only src/lib/arcgis/ talks to ArcGIS.",
     },
+    {
+        group: ["@/lib/arcgis/*", "!@/lib/arcgis/schemas"],
+        message:
+            "Import from @/lib/arcgis (or @/lib/arcgis/schemas in client components).",
+    },
 ];
 
 const restrictImports = (...patterns) => [
@@ -149,6 +154,15 @@ const eslintConfig = defineConfig([
                 group: ["@/app/*"],
                 message: "Shared code can't import route code.",
             }),
+
+            "no-restricted-properties": [
+                "error",
+                {
+                    object: "process",
+                    property: "env",
+                    message: "Import env from @/lib/env instead.",
+                },
+            ],
         },
     },
     {
@@ -216,6 +230,14 @@ const eslintConfig = defineConfig([
                 },
             ],
         },
+    },
+    {
+        files: ["src/lib/env.ts"],
+        rules: { "no-restricted-properties": "off" },
+    },
+    {
+        files: ["scripts/**"],
+        rules: { "no-restricted-properties": "off", "no-console": "off" },
     },
     globalIgnores([
         ".next/**",

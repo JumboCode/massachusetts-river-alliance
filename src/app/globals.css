@@ -69,3 +69,10 @@
         }
     }
 }
+
+/* Lato text styles. Outside any @layer on purpose: Tailwind v4 drops a
+   @layer utilities rule that reuses its own utility names. */
+.text-label,
+.text-ui {
+    font-family: var(--font-family-label);
+}

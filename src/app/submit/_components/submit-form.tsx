@@ -72,13 +72,13 @@ function TimeColumn({
                 <Button
                     key={v}
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     aria-pressed={v === selected}
                     data-selected={v === selected}
                     className={
                         v === selected
-                            ? "border-transparent bg-primary text-primary-foreground hover:bg-primary"
-                            : "border-transparent bg-transparent"
+                            ? "bg-primary text-primary-foreground hover:bg-primary"
+                            : undefined
                     }
                     onClick={() => onPick(v)}
                 >
