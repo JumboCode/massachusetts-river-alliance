@@ -1,0 +1,7 @@
+"Plot Title: Events"
+"#","Date Time, GMT-04:00","Water Level, ft (LGR S/N: 7, SEN S/N: 7)","Logged (LGR S/N: 7)","Stopped (LGR S/N: 7)"
+1,07/01/26 12:00:00 AM,1.0,,
+2,07/01/26 12:15:00 AM,,Logged,
+3,07/01/26 12:30:00 AM,1.1,,
+
+4,07/01/26 12:45:00 AM,,,Stopped
