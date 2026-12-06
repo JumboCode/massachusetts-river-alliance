@@ -17,7 +17,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars -- Slots for tickets in progress. */
 
 import { useState } from "react";
-import type { Reading, Status } from "@/lib/arcgis/schemas";
+import type { Reading, Site, Status } from "@/lib/arcgis/schemas";
 import { ReadingCard } from "./reading-card";
 import { ReviewSidebar } from "./review-sidebar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,9 +38,11 @@ export const DEFAULT_FILTERS: Filters = {
 
 export function ReviewPage({
     readings: initialReadings,
+    sites,
     now,
 }: {
     readings: Reading[];
+    sites: Site[];
     now: Date;
 }) {
     const [readings, setReadings] = useState(initialReadings);
@@ -80,6 +82,9 @@ export function ReviewPage({
         (r) => status === "all" || r.status === status,
     );
     const checked = visible.filter((r) => selectedIds.has(r.id));
+
+    const siteNameFor = (siteId: string) =>
+        sites.find((s) => s.id === siteId)?.name ?? siteId;
 
     return (
         <main className="flex min-h-0 flex-1">
@@ -138,6 +143,7 @@ export function ReviewPage({
                             <li key={reading.id}>
                                 <ReadingCard
                                     reading={reading}
+                                    siteName={siteNameFor(reading.siteId)}
                                     expanded={expandedId === reading.id}
                                     onToggleExpand={() =>
                                         setExpandedId(

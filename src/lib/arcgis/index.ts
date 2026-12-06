@@ -43,6 +43,11 @@ export async function getSites() {
     return impl.getSites();
 }
 
+export async function isActiveSite(id: string): Promise<boolean> {
+    const sites = await getSites();
+    return sites.some((site) => site.id === id && site.active);
+}
+
 export async function getApprovedReadings(
     siteId?: string,
 ): Promise<PublicReading[]> {

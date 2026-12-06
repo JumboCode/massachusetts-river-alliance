@@ -19,16 +19,17 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { SITES } from "@/lib/sites";
+import type { Site } from "@/lib/arcgis/schemas";
 import { TextLink } from "@/components/text-link";
 
 type SiteSelectProps = {
+    sites: Site[];
     value: string; // the selected site's id, "" when none
     onChange: (siteId: string) => void;
     error?: string; // shown under the dropdown when set
 };
 
-export function SiteSelect({ value, onChange, error }: SiteSelectProps) {
+export function SiteSelect({ sites, value, onChange, error }: SiteSelectProps) {
     return (
         <Field>
             <FieldLabel htmlFor="site" required>
@@ -39,7 +40,7 @@ export function SiteSelect({ value, onChange, error }: SiteSelectProps) {
                     <SelectValue placeholder="Select a Monitor Site" />
                 </SelectTrigger>
                 <SelectContent position="popper">
-                    {SITES.map((site) => (
+                    {sites.map((site) => (
                         <SelectItem key={site.id} value={site.id}>
                             {site.name}
                         </SelectItem>
