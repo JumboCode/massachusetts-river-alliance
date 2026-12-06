@@ -10,7 +10,6 @@
  **************************************************************/
 
 import { z } from "zod";
-import { SITES } from "@/lib/sites";
 
 export const STATUSES = ["pending", "approved", "rejected"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -79,6 +78,7 @@ export function toPublicReading(reading: Reading): PublicReading {
 
 export const REQUIRED = "This field is required";
 export const INVALID_EMAIL = "Please enter a valid email address";
+export const SITE_NOT_ACTIVE = "Choose a site from the list";
 
 export const emailSchema = z
     .string({ error: REQUIRED })
@@ -91,14 +91,7 @@ const hasAtMostTwoDecimals = (n: number) =>
     Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
 
 export const submissionSchema = z.object({
-    siteId: z
-        .string({ error: REQUIRED })
-        .trim()
-        .min(1, REQUIRED)
-        .refine(
-            (id) => SITES.some((s) => s.id === id),
-            "Choose a site from the list",
-        ),
+    siteId: z.string({ error: REQUIRED }).trim().min(1, REQUIRED),
     gageHeightFt: z
         .number({ error: REQUIRED })
         .min(-5, "Gage height must be between -5 and 50 ft")

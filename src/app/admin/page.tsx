@@ -11,7 +11,7 @@
 
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getReadings } from "@/lib/arcgis";
+import { getReadings, getSites } from "@/lib/arcgis";
 import { requireAdmin } from "@/lib/auth";
 import { ReviewPage } from "./_components/review-page";
 
@@ -28,5 +28,7 @@ export default function AdminPage() {
 async function ReviewPageWithData() {
     await connection();
     await requireAdmin();
-    return <ReviewPage readings={await getReadings()} now={new Date()} />;
+
+    const [readings, sites] = await Promise.all([getReadings(), getSites()]);
+    return <ReviewPage readings={readings} sites={sites} now={new Date()} />;
 }

@@ -14,7 +14,9 @@ import {
     attributesForNewReading,
     readingFromAttributes,
     siteFromFeature,
+    buildWhere,
 } from "./fields";
+import { toPublicReading } from "./schemas";
 
 const row = {
     OBJECTID: 7,
@@ -88,4 +90,48 @@ test("siteFromFeature() reads coordinates and the active flag", () => {
     expect(site.latitude).toBe(42.37);
     expect(site.longitude).toBe(-71.24);
     expect(site.active).toBe(false);
+});
+
+test("buildWhere() with no filters", () => {
+    expect(buildWhere({})).toBe("1=1");
+});
+
+test("buildWhere() with both filters", () => {
+    expect(buildWhere({ status: "approved", siteId: "charles" })).toBe(
+        "status = 'approved' AND siteId = 'charles'",
+    );
+});
+
+test("buildWhere() with an invalid siteID", () => {
+    expect(buildWhere({ siteId: "x' OR '1'='1" })).toBe("1=0");
+});
+
+test("buildWhere() with an unknown status", () => {
+    expect(() => buildWhere({ status: "banana" as never })).toThrow();
+});
+
+test("toPublicReading() never includes personal fields", () => {
+    const personal = {
+        monitorName: "Secret Monitor",
+        notes: "Private note",
+        rejectReason: "Private reject reason",
+        waterDepth: 9.87,
+        submittedGageHeightFt: 8.76,
+        submittedObservedAt: Date.UTC(2026, 10, 8),
+        reviewedAt: Date.UTC(2026, 10, 10),
+    };
+    const publicReading = toPublicReading(
+        readingFromAttributes({ ...row, ...personal }),
+    );
+
+    // status is stripped too, and photoUrl is always null coming out of
+    // readingFromAttributes, so check both by name.
+    for (const field of [...Object.keys(personal), "status", "photoUrl"]) {
+        expect(publicReading).not.toHaveProperty(field);
+    }
+
+    const text = JSON.stringify(publicReading);
+    expect(text).not.toContain("Secret Monitor");
+    expect(text).not.toContain("Private note");
+    expect(text).not.toContain("Private reject reason");
 });
