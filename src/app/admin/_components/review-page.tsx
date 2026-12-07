@@ -23,6 +23,7 @@ import { ReviewSidebar } from "./review-sidebar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "./bulk-action-bar";
 import { Label } from "@/components/ui/label";
+import { RejectDialog } from "./reject-dialog";
 
 export type Filters = {
     siteId: string;
@@ -48,6 +49,9 @@ export function ReviewPage({
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
+    const [rejectIds, setRejectIds] = useState<string[] | null>(null);
     const counts = {
         pending: readings.filter((reading) => reading.status === "pending")
             .length,
@@ -58,10 +62,47 @@ export function ReviewPage({
         all: readings.length,
     };
 
-    function updateStatus(ids: string[], next: Status) {
+    async function updateStatus(
+        ids: string[],
+        next: Status,
+        rejectReason: string | null = null,
+    ) {
+        if (saving) return;
+
+        const previous = readings;
+        setSaving(true);
+        setSaveError(null);
+
         setReadings((prev) =>
             prev.map((r) => (ids.includes(r.id) ? { ...r, status: next } : r)),
         );
+
+        try {
+            const response = await fetch("/api/admin/readings", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ids, status: next, rejectReason }),
+            });
+        } catch (error) {}
+    }
+
+    // Rejecting needs a reason first, so open the dialog instead of saving
+    function requestStatus(ids: string[], next: Status) {
+        if (next === "rejected") {
+            setRejectIds(ids);
+        } else {
+            updateStatus(ids, next);
+        }
+    }
+
+    function confirmReject(reason: string) {
+        if (!rejectIds) return;
+        updateStatus(rejectIds, "rejected", reason);
+        setSelectedIds(
+            (prev) =>
+                new Set([...prev].filter((id) => !rejectIds.includes(id))),
+        );
+        setRejectIds(null);
     }
 
     // Side effects of switching tabs or filters go in these handlers, not in
@@ -138,6 +179,7 @@ export function ReviewPage({
                             <li key={reading.id}>
                                 <ReadingCard
                                     reading={reading}
+                                    saving={saving}
                                     expanded={expandedId === reading.id}
                                     onToggleExpand={() =>
                                         setExpandedId(
@@ -163,11 +205,16 @@ export function ReviewPage({
                                         }
                                     }}
                                     onStatusChange={(next) =>
-                                        updateStatus([reading.id], next)
+                                        requestStatus([reading.id], next)
                                     }
                                 />
                             </li>
                         ))}
+                        {saveError && (
+                            <p role="alert" className="text-destructive">
+                                {saveError}
+                            </p>
+                        )}
                     </ul>
 
                     {/* Bulk action bar */}
@@ -182,13 +229,9 @@ export function ReviewPage({
                                 );
                                 setSelectedIds(new Set());
                             }}
-                            onReject={() => {
-                                updateStatus(
-                                    checked.map((r) => r.id),
-                                    "rejected",
-                                );
-                                setSelectedIds(new Set());
-                            }}
+                            onReject={() =>
+                                setRejectIds(checked.map((r) => r.id))
+                            }
                         />
                     )}
                 </div>
@@ -196,6 +239,14 @@ export function ReviewPage({
 
             {/* Map */}
             <section className="flex-1"></section>
+            {rejectIds && (
+                <RejectDialog
+                    count={rejectIds.length}
+                    saving={saving}
+                    onCancel={() => setRejectIds(null)}
+                    onReject={confirmReject}
+                />
+            )}
         </main>
     );
 }
