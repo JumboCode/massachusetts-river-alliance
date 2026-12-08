@@ -4,6 +4,8 @@
  *
  *         Author: Zander
  *           Date: 10/28/2026
+ *         Edited by: Will
+ *           Date: 12/08/2026
  *
  *        Summary: Types and validation schemas for readings and sites
  *
@@ -76,6 +78,9 @@ export function toPublicReading(reading: Reading): PublicReading {
         reading;
     return { id, siteId, gageHeightFt, observedAt, weather, conditions };
 }
+
+export const MAX_PHOTOS = 5;
+export const MAX_PHOTO_BYTES = 1024 * 1024;
 
 export const REQUIRED = "This field is required";
 export const INVALID_EMAIL = "Please enter a valid email address";
