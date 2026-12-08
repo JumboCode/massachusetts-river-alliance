@@ -15,7 +15,7 @@ import { getSites } from "@/lib/arcgis";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MESSAGE } from "@/lib/hobo";
 import { createLoggerUpload, rawKeyFor } from "@/lib/logger-uploads";
 import { putRaw } from "@/lib/raw-store";
-import { POST } from "./route";
+import { POST } from "../sites/route";
 
 vi.mock("@/lib/arcgis", () => ({ getSites: vi.fn() }));
 vi.mock("@/lib/raw-store", () => ({ putRaw: vi.fn() }));
