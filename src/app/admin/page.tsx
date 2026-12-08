@@ -11,7 +11,8 @@
 
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getReadings } from "@/lib/arcgis/readings";
+import { getReadings } from "@/lib/arcgis";
+import { requireAdmin } from "@/lib/auth";
 import { ReviewPage } from "./_components/review-page";
 
 export default function AdminPage() {
@@ -26,5 +27,6 @@ export default function AdminPage() {
 // on the server for each request.
 async function ReviewPageWithData() {
     await connection();
-    return <ReviewPage readings={getReadings()} now={new Date()} />;
+    await requireAdmin();
+    return <ReviewPage readings={await getReadings()} now={new Date()} />;
 }

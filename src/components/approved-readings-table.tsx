@@ -29,14 +29,14 @@ export function ApprovedReadingsTable({ readings }: { readings: Reading[] }) {
                 <table className="w-full text-left">
                     <thead>
                         <tr className="h-7 bg-muted">
-                            <th className="px-2.5 w-44 text-left text-muted-foreground text-label">
-                                DATE
+                            <th className="px-2.5 w-44 text-left text-muted-foreground text-label uppercase">
+                                Date
                             </th>
-                            <th className="px-2.5 w-28 text-left text-muted-foreground text-label">
-                                HEIGHT
+                            <th className="px-2.5 w-28 text-left text-muted-foreground text-label uppercase">
+                                Height
                             </th>
-                            <th className="px-2.5 w-36 text-right text-muted-foreground text-label">
-                                STATUS
+                            <th className="px-2.5 w-36 text-right text-muted-foreground text-label uppercase">
+                                Status
                             </th>
                         </tr>
                     </thead>

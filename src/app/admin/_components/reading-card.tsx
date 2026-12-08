@@ -89,12 +89,13 @@ export function ReadingCard({
                     />
                     <Button
                         type="button"
+                        variant="ghost"
                         size="icon-sm"
                         aria-label="Show details"
                         aria-expanded={expanded}
                         aria-controls={detailsId}
                         onClick={onToggleExpand}
-                        className="border-0 bg-transparent! text-muted-foreground shadow-none hover:bg-transparent! hover:text-foreground aria-expanded:bg-transparent!"
+                        className="text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
                     >
                         <ChevronDown
                             className={cn(

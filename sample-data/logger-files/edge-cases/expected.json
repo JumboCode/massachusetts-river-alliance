@@ -1,0 +1,56 @@
+{
+    "basic.csv": {
+        "serial": "21004501",
+        "rowCount": 4,
+        "first": "2026-01-15T19:00:00.000Z",
+        "last": "2026-01-15T19:45:00.000Z"
+    },
+    "dst.csv": {
+        "serial": "555",
+        "rowCount": 5,
+        "first": "2025-11-02T03:00:00.000Z",
+        "last": "2025-11-02T07:00:00.000Z"
+    },
+    "event_rows.csv": {
+        "serial": "7",
+        "rowCount": 2,
+        "first": "2026-07-01T04:00:00.000Z",
+        "last": "2026-07-01T04:30:00.000Z"
+    },
+    "no_title.csv": {
+        "serial": "9",
+        "rowCount": 2,
+        "first": "2026-07-01T16:00:00.000Z",
+        "last": "2026-07-01T16:15:00.000Z"
+    },
+    "pressure_only.csv": {
+        "error": "No water level column"
+    },
+    "bad_dates.csv": {
+        "error": "2 rows have an unexpected date/time format (first: \"07/01/2026 13:00:00\")"
+    },
+    "lower_pm.csv": {
+        "serial": "9",
+        "rowCount": 2,
+        "first": "2026-07-01T16:00:00.000Z",
+        "last": "2026-07-01T16:15:00.000Z"
+    },
+    "quoted_rows.csv": {
+        "serial": "9",
+        "rowCount": 2,
+        "first": "2026-07-01T16:00:00.000Z",
+        "last": "2026-07-01T16:15:00.000Z"
+    },
+    "inf_level.csv": {
+        "serial": "9",
+        "rowCount": 2,
+        "first": "2026-07-01T16:00:00.000Z",
+        "last": "2026-07-01T16:30:00.000Z"
+    },
+    "hex_level.csv": {
+        "serial": "9",
+        "rowCount": 2,
+        "first": "2026-07-01T16:00:00.000Z",
+        "last": "2026-07-01T16:30:00.000Z"
+    }
+}
