@@ -6,6 +6,8 @@
  *           Date: 10/27/2026
  *      Edited By: Bethiah and Tycho
  *           Date: 11/7/2026
+ *         Edited by: Will
+ *           Date: 12/08/2026
  *
  *        Summary: Volunteer form for submitting a gage height measurement
  *
@@ -96,7 +98,8 @@ export function SubmitForm({ now }: { now: { date: string; time: string } }) {
     const [date, setDate] = useState(now.date);
     const [time, setTime] = useState(now.time);
     const [site, setSite] = useState("");
-    const [photo, setPhoto] = useState<File | null>(null);
+    const [photos, setPhotos] = useState<File[]>([]);
+    const [preparingPhotos, setPreparingPhotos] = useState(false);
     const [gageHeightFt, setGageHeightFt] = useState("");
     const [weather, setWeather] = useState("");
     const [conditions, setConditions] = useState("");
@@ -141,13 +144,19 @@ export function SubmitForm({ now }: { now: { date: string; time: string } }) {
         setIsSubmitting(true);
 
         try {
+            const body = new FormData();
+            for (const [key, value] of Object.entries(result.data)) {
+                if (value !== undefined) body.append(key, String(value));
+            }
+            for (const photo of photos) body.append("photos", photo);
+
             const res = await fetch("/api/submissions", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(result.data),
+                body,
             });
 
-            // res.ok is true for any 2xx status
+            // res.ok is true for any 2xx status. On failure every field
+            // keeps its value, so Submit works again.
             if (!res.ok) {
                 const data = await res.json().catch(() => null);
                 setErrors(
@@ -416,13 +425,24 @@ export function SubmitForm({ now }: { now: { date: string; time: string } }) {
                             onChange={(e) => setNotes(e.target.value)}
                         />
                     </Field>
-                    <PhotoUpload value={photo} onChange={setPhoto} />
+                    <PhotoUpload
+                        value={photos}
+                        onChange={setPhotos}
+                        error={errors.photos?.[0]}
+                        onError={(message) =>
+                            setErrors((prev) => ({
+                                ...prev,
+                                photos: message ? [message] : undefined,
+                            }))
+                        }
+                        onPreparingChange={setPreparingPhotos}
+                    />
                     {errors.form && <FieldError>{errors.form[0]}</FieldError>}
                     <Button
                         type="submit"
                         size="lg"
                         className="mx-auto w-39"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || preparingPhotos}
                     >
                         Submit
                     </Button>
