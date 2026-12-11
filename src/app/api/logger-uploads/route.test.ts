@@ -15,7 +15,7 @@ import { getSites } from "@/lib/arcgis";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MESSAGE } from "@/lib/hobo";
 import { createLoggerUpload, rawKeyFor } from "@/lib/logger-uploads";
 import { putRaw } from "@/lib/raw-store";
-import { POST } from "../sites/route";
+import { POST } from "./route";
 
 vi.mock("@/lib/arcgis", () => ({ getSites: vi.fn() }));
 vi.mock("@/lib/raw-store", () => ({ putRaw: vi.fn() }));
@@ -91,7 +91,7 @@ it("accepts a valid upload and saves the original bytes", async () => {
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({
-        id: "upload-id",
+        id: "00000000-0000-0000-0000-000000000000",
         serial: "21004501",
         rowCount: 4,
         firstAt: "2026-01-15T19:00:00.000Z",
