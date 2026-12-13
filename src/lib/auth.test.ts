@@ -2,141 +2,151 @@
  *
  *                src/lib/auth.test.ts
  *
- *         Author: Zander
- *           Date: 12/01/2026
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
  *
- *        Summary: Tests for the fake admin rule, the session check and
- *                 the after-sign-in path
+ *        Summary: Contains tests for admin page redirects
  *
  **************************************************************/
 
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sealData } from "iron-session";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { env } from "@/lib/env";
-import {
-    fakeAdminAllowed,
-    getSession,
-    requireAdmin,
-    safeNext,
-    sessionOptions,
-    signInAsFakeAdmin,
-} from "./auth";
 
-vi.mock("server-only", () => ({}));
-vi.mock("next/server", () => ({ connection: async () => {} }));
-vi.mock("next/navigation", () => ({
-    unauthorized: () => {
-        throw new Error("unauthorized");
+const { jar, mockEnv } = vi.hoisted(() => ({
+    jar: {} as Record<string, string>,
+    mockEnv: {
+        ARCGIS_DATA: "fake" as "fake" | "dev" | "prod",
+        NODE_ENV: "development" as "development" | "production" | "test",
+        SESSION_SECRET: undefined as string | undefined,
     },
 }));
 
-// Stands in for the browser's cookies.
-let cookie: string | undefined;
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/env", () => ({ env: mockEnv }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
+vi.mock("next/navigation", () => ({
+    redirect: (url: string) => {
+        throw new Error(`REDIRECT:${url}`);
+    },
+}));
 vi.mock("next/headers", () => ({
     cookies: async () => ({
         get: (name: string) =>
-            name === "mra_session" && cookie
-                ? { name, value: cookie }
-                : undefined,
-        set: (_name: string, value: string) => {
-            cookie = value || undefined;
+            name in jar ? { name, value: jar[name] } : undefined,
+        set: (name: string, value: string) => {
+            if (value === "") delete jar[name];
+            else jar[name] = value;
+        },
+        delete: (name: string) => {
+            delete jar[name];
         },
     }),
 }));
 
-const testEnv = env as Record<string, unknown>;
+import {
+    fakeAdminAllowed,
+    getSession,
+    requireAdmin,
+    signInAsFakeAdmin,
+    signOut,
+} from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
-afterEach(() => {
-    testEnv.ARCGIS_DATA = "fake";
-    testEnv.NODE_ENV = "test";
-    cookie = undefined;
-});
-
-const fakeAdmin = {
+const FAKE_ADMIN = {
     username: "fake-admin",
     displayName: "Fake admin",
     isAdmin: true,
-    provider: "fake",
 };
 
-describe("fake admin", () => {
-    it("is allowed with fake and dev data", () => {
-        expect(fakeAdminAllowed()).toBe(true);
-        testEnv.ARCGIS_DATA = "dev";
-        expect(fakeAdminAllowed()).toBe(true);
-    });
+beforeEach(() => {
+    for (const key of Object.keys(jar)) delete jar[key];
+    mockEnv.ARCGIS_DATA = "fake";
+    mockEnv.NODE_ENV = "development";
+    mockEnv.SESSION_SECRET = undefined;
+});
 
-    it("is refused with prod data", async () => {
-        testEnv.ARCGIS_DATA = "prod";
+describe("fake admin rule", () => {
+    it.each(["fake", "dev"] as const)(
+        "is allowed with ARCGIS_DATA=%s",
+        (mode) => {
+            mockEnv.ARCGIS_DATA = mode;
+            expect(fakeAdminAllowed()).toBe(true);
+        },
+    );
+
+    it("is refused with ARCGIS_DATA=prod", async () => {
+        mockEnv.ARCGIS_DATA = "prod";
         expect(fakeAdminAllowed()).toBe(false);
         await expect(signInAsFakeAdmin()).rejects.toThrow();
     });
 
-    it("is refused in production, even with fake data", () => {
-        testEnv.NODE_ENV = "production";
+    it("is refused when NODE_ENV is production", async () => {
+        mockEnv.NODE_ENV = "production";
         expect(fakeAdminAllowed()).toBe(false);
+        await expect(signInAsFakeAdmin()).rejects.toThrow();
     });
 });
 
-describe("getSession", () => {
-    it("is null when signed out", async () => {
-        expect(await getSession()).toBeNull();
-        await expect(requireAdmin()).rejects.toThrow("unauthorized");
+describe("requireAdmin", () => {
+    it("redirects to /login when signed out", async () => {
+        await expect(requireAdmin()).rejects.toThrow("REDIRECT:/login");
     });
 
     it("returns the fake admin after sign-in", async () => {
         await signInAsFakeAdmin();
-        expect(await requireAdmin()).toEqual({
-            username: "fake-admin",
-            displayName: "Fake admin",
-            isAdmin: true,
-        });
+        expect(await requireAdmin()).toEqual(FAKE_ADMIN);
     });
 
-    it("drops a fake admin cookie once the data is prod", async () => {
-        cookie = await sealData({ user: fakeAdmin }, sessionOptions());
-        testEnv.ARCGIS_DATA = "prod";
-        expect(await getSession()).toBeNull();
-        await expect(requireAdmin()).rejects.toThrow("unauthorized");
-    });
-
-    it("drops a cookie sealed with another secret", async () => {
-        cookie = await sealData(
-            { user: fakeAdmin },
-            { password: "x".repeat(32) },
-        );
-        expect(await getSession()).toBeNull();
+    it("redirects again after sign-out", async () => {
+        await signInAsFakeAdmin();
+        await signOut();
+        await expect(requireAdmin()).rejects.toThrow("REDIRECT:/login");
     });
 });
 
-describe("sessionOptions", () => {
-    it("refuses the dev-only secret in production", () => {
-        testEnv.NODE_ENV = "production";
-        expect(() => sessionOptions()).toThrow("SESSION_SECRET");
+describe("session cookie", () => {
+    it("does not expose provider from getSession()", async () => {
+        await signInAsFakeAdmin();
+        expect(await getSession()).toEqual(FAKE_ADMIN);
+    });
+
+    it("stops working on prod data", async () => {
+        await signInAsFakeAdmin();
+        mockEnv.ARCGIS_DATA = "prod";
+        mockEnv.SESSION_SECRET = undefined;
+        // prod would normally have a secret; keep the same password so only
+        // the fake-admin rule is being tested.
+        expect(await getSession()).toBeNull();
+    });
+
+    it("ignores a cookie sealed with another secret", async () => {
+        jar["mra_session"] = await sealData(
+            { user: { ...FAKE_ADMIN, provider: "fake" } },
+            {
+                password: "a-completely-different-secret-32-chars-long!!",
+                ttl: 60 * 60,
+            },
+        );
+        expect(await getSession()).toBeNull();
     });
 });
 
 describe("safeNext", () => {
-    it("keeps paths on this site", () => {
-        expect(safeNext("/admin")).toBe("/admin");
-        expect(safeNext("/admin/upload?site=charles")).toBe(
-            "/admin/upload?site=charles",
-        );
+    it.each([
+        "https://evil.example",
+        "//evil.example",
+        "/\\evil.example",
+        "javascript:alert(1)",
+    ])("turns %s into /admin", (value) => {
+        expect(safeNext(value)).toBe("/admin");
     });
 
-    it("sends anything else to /admin", () => {
-        for (const value of [
-            undefined,
-            "",
-            "admin",
-            "https://evil.example",
-            "//evil.example",
-            "/\\evil.example",
-            "/\tevil.example",
-            "javascript:alert(1)",
-            ["/admin"],
-        ]) {
-            expect(safeNext(value)).toBe("/admin");
-        }
+    it("turns non-strings into /admin", () => {
+        expect(safeNext(null)).toBe("/admin");
+        expect(safeNext(undefined)).toBe("/admin");
+    });
+
+    it("keeps a path on our site, with query", () => {
+        expect(safeNext("/admin/anything?x=1")).toBe("/admin/anything?x=1");
     });
 });

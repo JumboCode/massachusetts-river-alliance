@@ -1,17 +1,18 @@
 /***************************************************************
  *
- *                src/app/api/auth/sign-out/route.ts
+ *                src/app/api/auth/sign-out.ts
  *
- *         Author: Zander
- *           Date: 12/01/2026
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
  *
- *        Summary: Ends the admin session
+ *        Summary: Redirects when signed out.
  *
  **************************************************************/
 
+import { NextResponse } from "next/server";
 import { signOut } from "@/lib/auth";
 
 export async function POST(request: Request) {
     await signOut();
-    return Response.redirect(new URL("/login", request.url), 303);
+    return NextResponse.redirect(new URL("/login", request.url), 303);
 }

@@ -3,7 +3,8 @@
  *                src/lib/env.ts
  *
  *         Author: Zander
- *           Date: 12/01/2026
+ *         Updated by: Micah and Vienna
+ *           Date: 12/12/2026
  *
  *        Summary: Reads and checks environment variables on the server
  *
@@ -16,8 +17,6 @@ const shared = {
     NODE_ENV: z
         .enum(["development", "production", "test"])
         .default("development"),
-    // Encrypts the admin session cookie. Optional on a dev machine.
-    SESSION_SECRET: z.string().min(32).optional(),
 };
 
 const arcgis = {
@@ -26,13 +25,34 @@ const arcgis = {
     ARCGIS_SITES_LAYER_URL: z.url(),
 };
 
+const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
+
+const sessionSecret = z.string().min(32);
+
+const optionalSessionSecret = {
+    SESSION_SECRET: z.preprocess(emptyToUndefined, sessionSecret.optional()),
+};
+
+const requiredSessionSecret = {
+    SESSION_SECRET: z.preprocess(emptyToUndefined, sessionSecret),
+};
+
 const schema = z.discriminatedUnion("ARCGIS_DATA", [
-    z.object({ ...shared, ARCGIS_DATA: z.literal("fake") }),
-    z.object({ ...shared, ...arcgis, ARCGIS_DATA: z.literal("dev") }),
+    z.object({
+        ...shared,
+        ...optionalSessionSecret,
+        ARCGIS_DATA: z.literal("fake"),
+    }),
     z.object({
         ...shared,
         ...arcgis,
-        SESSION_SECRET: z.string().min(32),
+        ...optionalSessionSecret,
+        ARCGIS_DATA: z.literal("dev"),
+    }),
+    z.object({
+        ...shared,
+        ...arcgis,
+        ...requiredSessionSecret,
         ARCGIS_DATA: z.literal("prod"),
     }),
 ]);
@@ -40,8 +60,6 @@ const schema = z.discriminatedUnion("ARCGIS_DATA", [
 const result = schema.safeParse({
     ...process.env,
     ARCGIS_DATA: process.env.ARCGIS_DATA || "fake",
-    // An empty line copied from .env.example counts as not set.
-    SESSION_SECRET: process.env.SESSION_SECRET || undefined,
 });
 
 if (!result.success) {

@@ -2,19 +2,22 @@
  *
  *                src/lib/auth.ts
  *
- *         Author: Zander
- *           Date: 12/01/2026
+ *         Authors: Micah and Vienna
+ *           Date: 12/12/2026
  *
- *        Summary: Who is signed in, and the admin check for admin
- *                 pages and API routes
+ *        Summary: Gets the current session information and determines whether
+ *                 the user is an admin or not. Destroys session information
+ *                 upon signout.
+ *
+ *                 Also implements a fake admin for development purposes.
  *
  **************************************************************/
 
 import "server-only";
-import { getIronSession } from "iron-session";
 import { cookies } from "next/headers";
-import { unauthorized } from "next/navigation";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { getIronSession, unsealData, type SessionOptions } from "iron-session";
 import { env } from "@/lib/env";
 
 export type Session = {
@@ -23,58 +26,55 @@ export type Session = {
     isAdmin: boolean;
 };
 
-// What the cookie holds. provider says how the admin signed in, so each
-// kind can be re-checked on every read.
-type StoredSession = Session & { provider: "fake" };
+type Provider = "fake";
+type StoredSession = Session & { provider: Provider };
 
-// Not a secret: lets the app run on a dev machine without SESSION_SECRET.
-const DEV_ONLY_SECRET = "dev-only-session-secret-never-use-in-production";
+const COOKIE_NAME = "mra_session";
+const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const DEV_PASSWORD = "dev-only-session-password-do-not-use-in-production";
 
-export function sessionOptions() {
+function getSessionOptions(): SessionOptions {
+    const isProduction = env.NODE_ENV === "production";
     const password =
-        env.SESSION_SECRET ??
-        (env.NODE_ENV === "production" ? undefined : DEV_ONLY_SECRET);
+        env.SESSION_SECRET ?? (isProduction ? undefined : DEV_PASSWORD);
+
     if (!password) {
-        throw new Error("SESSION_SECRET is required in production.");
+        throw new Error("SESSION_SECRET must be set in production.");
     }
+
     return {
         password,
-        cookieName: "mra_session",
-        ttl: 8 * 60 * 60, // 8 hours
+        cookieName: COOKIE_NAME,
+        ttl: SESSION_TTL_SECONDS,
         cookieOptions: {
             httpOnly: true,
-            sameSite: "lax" as const,
-            secure: env.NODE_ENV === "production",
-            path: "/",
+            sameSite: "lax",
+            secure: isProduction,
         },
     };
 }
 
-// The fake admin can only touch sample or test data, and never on a
-// deployed site.
+async function getIron() {
+    return getIronSession<{ user?: StoredSession }>(
+        await cookies(),
+        getSessionOptions(),
+    );
+}
+
 export function fakeAdminAllowed(): boolean {
     return env.ARCGIS_DATA !== "prod" && env.NODE_ENV !== "production";
 }
 
-// Checked on every read, so a fake admin cookie stops working as soon as
-// the app points at MRA's real data.
-export function isValidSession(stored: { provider?: string }): boolean {
-    return stored.provider === "fake" && fakeAdminAllowed();
-}
-
-// connection() keeps session reads at request time: they depend on the
-// cookie, and unsealing checks the current time.
-async function cookieSession() {
-    await connection();
-    return getIronSession<{ user: StoredSession }>(
-        await cookies(),
-        sessionOptions(),
-    );
-}
-
 export async function getSession(): Promise<Session | null> {
-    const { user } = await cookieSession();
-    if (!user || !isValidSession(user)) return null;
+    await connection();
+
+    const session = await getIron();
+    const user = session.user;
+
+    if (!user) return null;
+
+    if (user.provider === "fake" && !fakeAdminAllowed()) return null;
+
     return {
         username: user.username,
         displayName: user.displayName,
@@ -82,19 +82,12 @@ export async function getSession(): Promise<Session | null> {
     };
 }
 
-// The first line of every admin page and admin API route. Not an admin:
-// pages show src/app/unauthorized.tsx, API routes answer 401.
-export async function requireAdmin(): Promise<Session> {
-    const session = await getSession();
-    if (!session?.isAdmin) unauthorized();
-    return session;
-}
-
-export async function signInAsFakeAdmin() {
+export async function signInAsFakeAdmin(): Promise<void> {
     if (!fakeAdminAllowed()) {
-        throw new Error("Fake admin sign-in is off with this data.");
+        throw new Error("Fake admin sign-in is not allowed.");
     }
-    const session = await cookieSession();
+
+    const session = await getIron();
     session.user = {
         username: "fake-admin",
         displayName: "Fake admin",
@@ -104,19 +97,30 @@ export async function signInAsFakeAdmin() {
     await session.save();
 }
 
-export async function signOut() {
-    (await cookieSession()).destroy();
+export async function signOut(): Promise<void> {
+    const session = await getIron();
+    session.destroy();
 }
 
-// Where to go after sign-in. Only paths on this site, so a link like
-// /login?next=https://evil.example can't send an admin somewhere else.
-export function safeNext(value: unknown): string {
-    const fallback = "/admin";
-    if (typeof value !== "string" || !value.startsWith("/")) return fallback;
-    // "//evil.example" and "/\evil.example" are other sites to a browser.
-    if (/[\\\s]/.test(value)) return fallback;
-    const base = "http://same.site";
-    const url = new URL(value, base);
-    if (url.origin !== base) return fallback;
-    return url.pathname + url.search + url.hash;
+export async function hasValidSession(
+    cookieValue: string | undefined,
+): Promise<boolean> {
+    if (!cookieValue) return false;
+
+    const { password } = getSessionOptions(); // throws if misconfigured
+
+    // Returns {} for a bad cookie, so no try/catch is needed.
+    const data = await unsealData<{ user?: StoredSession }>(cookieValue, {
+        password,
+        ttl: SESSION_TTL_SECONDS,
+    });
+    if (!data.user) return false;
+    if (data.user.provider === "fake" && !fakeAdminAllowed()) return false;
+    return true;
+}
+
+export async function requireAdmin(): Promise<Session> {
+    const session = await getSession();
+    if (!session?.isAdmin) redirect("/login");
+    return session;
 }

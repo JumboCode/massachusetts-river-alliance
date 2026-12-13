@@ -2,34 +2,23 @@
  *
  *                src/proxy.ts
  *
- *         Author: Zander
- *           Date: 12/01/2026
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
  *
- *        Summary: Sends signed-out visits to admin pages to sign-in
+ *        Summary: Redirects based on information inside the session cookie.
  *
  **************************************************************/
+import { NextResponse, type NextRequest } from "next/server";
+import { hasValidSession } from "@/lib/auth";
 
-import { unsealData } from "iron-session";
-import { type NextRequest, NextResponse } from "next/server";
-import { isValidSession, sessionOptions } from "@/lib/auth";
-
-// Runs before every admin page. It only saves a step: requireAdmin() on
-// each page and API route is what actually keeps non-admins out.
 export async function proxy(request: NextRequest) {
-    const options = sessionOptions();
-    const sealed = request.cookies.get(options.cookieName)?.value;
-    // A missing, expired or tampered cookie unseals to {}.
-    const { user } = sealed
-        ? await unsealData<{ user?: { provider?: string } }>(sealed, options)
-        : {};
-    if (user && isValidSession(user)) return NextResponse.next();
+    const cookie = request.cookies.get("mra_session")?.value;
+    if (await hasValidSession(cookie)) return NextResponse.next();
 
     const { pathname, search } = request.nextUrl;
-    const url = new URL("/login", request.url);
-    url.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(url);
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(loginUrl);
 }
 
-export const config = {
-    matcher: ["/admin/:path*"],
-};
+export const config = { matcher: ["/admin/:path*"] };
