@@ -53,10 +53,11 @@ export function ReadingCard({
         >
             <div
                 onClick={(event) => {
+                    // Clicking the row selects it; only the arrow shows details.
                     // Buttons and menu items handle their own clicks.
                     const target = event.target as Element;
                     if (target.closest("button, [role^='menuitem']")) return;
-                    onToggleExpand();
+                    onCheckedChange(!checked);
                 }}
                 className={cn(
                     "flex h-18 cursor-pointer items-center gap-3 py-3 pr-3.5 pl-6",
