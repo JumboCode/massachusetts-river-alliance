@@ -18,8 +18,12 @@ export function BulkActionBar({
     onApprove,
     onReject,
     onClear,
+    canApprove,
+    canReject,
 }: {
     count: number;
+    canApprove: boolean;
+    canReject: boolean;
     onApprove: () => void;
     onReject: () => void;
     onClear: () => void;
@@ -41,16 +45,18 @@ export function BulkActionBar({
             <div className="flex gap-2.5">
                 <Button
                     onClick={onApprove}
+                    disabled={!canApprove}
                     variant="approve"
-                    className="h-7.5 w-27.5 text-body font-medium"
+                    className="h-7.5 w-27.5 text-body font-medium disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                 >
                     Approve
                 </Button>
 
                 <Button
                     onClick={onReject}
+                    disabled={!canReject}
                     variant="destructive"
-                    className="h-7.5 w-27.5 text-body font-medium"
+                    className="h-7.5 w-27.5 text-body font-medium disabled:border-muted disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                 >
                     Reject
                 </Button>

@@ -252,6 +252,11 @@ export function ReviewPage({
                                 />
                             </li>
                         ))}
+                        {visible.length === 0 && (
+                            <li className="px-6 py-10 text-center text-body text-muted-foreground">
+                                No readings to show
+                            </li>
+                        )}
                         {saveError && (
                             <p role="alert" className="text-destructive">
                                 {saveError}
@@ -263,6 +268,12 @@ export function ReviewPage({
                     {checked.length > 0 && (
                         <BulkActionBar
                             count={checked.length}
+                            canApprove={checked.some(
+                                (r) => r.status !== "approved",
+                            )}
+                            canReject={checked.some(
+                                (r) => r.status !== "rejected",
+                            )}
                             onClear={() => setSelectedIds(new Set())}
                             onApprove={() => {
                                 updateStatus(

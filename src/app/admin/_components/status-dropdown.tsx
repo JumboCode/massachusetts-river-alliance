@@ -58,7 +58,11 @@ export function StatusDropdown({
                     }}
                 >
                     {STATUSES.map((option) => (
-                        <DropdownMenuRadioItem key={option} value={option}>
+                        <DropdownMenuRadioItem
+                            key={option}
+                            value={option}
+                            disabled={option === status}
+                        >
                             {LABEL[option]}
                         </DropdownMenuRadioItem>
                     ))}
