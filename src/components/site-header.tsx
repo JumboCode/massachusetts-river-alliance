@@ -60,7 +60,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                                     "flex h-11 w-40 items-center justify-center px-4 font-label text-body whitespace-nowrap text-heading-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
                                     active
                                         ? "rounded-control bg-accent"
-                                        : "shadow-tab",
+                                        : "shadow-tab hover:bg-muted",
                                 )}
                             >
                                 {label}
