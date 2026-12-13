@@ -34,6 +34,7 @@
     --color-destructive: var(--destructive);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
+    --color-heading-foreground: var(--heading-foreground);
     --color-label-foreground: var(--label-foreground);
     --color-success: var(--success);
     --color-approve: var(--approve);
@@ -48,6 +49,7 @@
     --color-chart-1: var(--chart-1);
     --font-sans: var(--font-family-sans);
     --font-heading: var(--font-family-heading);
+    --font-label: var(--font-family-label);
 }
 
 @layer base {

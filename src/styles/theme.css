@@ -30,6 +30,7 @@
     /* Quiet text and fills */
     --muted: #f0f2f2;
     --muted-foreground: #595e63;
+    --heading-foreground: #1a1c1f;
     --label-foreground: #595e63;
 
     --success: #cdcdcd;
@@ -102,6 +103,8 @@
     --radius-xl: 8px;
 
     --shadow-overlay: 0 12px 32px 0 rgb(26 28 31 / 0.16);
+    /* The 1.5px line under an inactive header tab. */
+    --shadow-tab: inset 0 -1.5px 0 0 var(--input);
 
     --transition-duration-fast: 100ms;
     --transition-duration-base: 150ms;
@@ -136,6 +139,7 @@
     --accent-foreground: #1a2c37;
     --muted: #f2f6f8;
     --muted-foreground: #6d808c;
+    --heading-foreground: #1b4965;
     --label-foreground: #404f5a;
     --destructive: #ea7e7e;
 

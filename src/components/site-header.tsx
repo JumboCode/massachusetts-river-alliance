@@ -20,8 +20,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-    { href: "/admin", label: "Reading review" },
-    { href: "/", label: "Public map" },
+    { href: "/admin", label: "Reading Review" },
+    { href: "/", label: "Public Map" },
 ];
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
@@ -45,7 +45,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             </Link>
 
             {signedIn ? (
-                <nav aria-label="Main" className="flex gap-8">
+                <nav aria-label="Main" className="flex gap-2">
                     {TABS.map(({ href, label }) => {
                         const active =
                             href === "/"
@@ -57,10 +57,10 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                                 href={href}
                                 aria-current={active ? "page" : undefined}
                                 className={cn(
-                                    "flex h-11 items-center border-y-2 border-transparent text-ui whitespace-nowrap",
+                                    "flex h-11 w-40 items-center justify-center px-4 font-label text-body whitespace-nowrap text-heading-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
                                     active
-                                        ? "border-b-primary font-semibold text-primary"
-                                        : "text-muted-foreground hover:text-foreground",
+                                        ? "rounded-control bg-accent"
+                                        : "shadow-tab",
                                 )}
                             >
                                 {label}
