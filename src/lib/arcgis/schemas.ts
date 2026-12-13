@@ -90,13 +90,15 @@ export const emailSchema = z
 const hasAtMostTwoDecimals = (n: number) =>
     Math.abs(n * 100 - Math.round(n * 100)) < 1e-6;
 
+export const gageHeightFtSchema = z
+    .number({ error: REQUIRED })
+    .min(-5, "Gage height must be between -5 and 50 ft")
+    .max(50, "Gage height must be between -5 and 50 ft")
+    .refine(hasAtMostTwoDecimals, "Use at most 2 decimal places");
+
 export const submissionSchema = z.object({
     siteId: z.string({ error: REQUIRED }).trim().min(1, REQUIRED),
-    gageHeightFt: z
-        .number({ error: REQUIRED })
-        .min(-5, "Gage height must be between -5 and 50 ft")
-        .max(50, "Gage height must be between -5 and 50 ft")
-        .refine(hasAtMostTwoDecimals, "Use at most 2 decimal places"),
+    gageHeightFt: gageHeightFtSchema,
     // "2026-10-26" and "14:30", the formats the date and time inputs send.
     date: z
         .string({ error: REQUIRED })

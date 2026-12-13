@@ -26,13 +26,16 @@ import { cn } from "@/lib/utils";
 export function StatusDropdown({
     status,
     onChange,
+    disabled,
 }: {
     status: Status;
     onChange: (status: Status) => void;
+    disabled?: boolean;
 }) {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
+                disabled={disabled}
                 aria-label={`Status: ${LABEL[status]}`}
                 className={cn(
                     badgeVariants({

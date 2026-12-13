@@ -33,6 +33,7 @@ export function ReadingCard({
     checked,
     onCheckedChange,
     onStatusChange,
+    saving,
 }: {
     reading: Reading;
     siteName: string;
@@ -41,6 +42,7 @@ export function ReadingCard({
     checked: boolean;
     onCheckedChange: (checked: boolean) => void;
     onStatusChange: (status: Status) => void;
+    saving: boolean;
 }) {
     const detailsId = `reading-details-${reading.id}`;
     return (
@@ -85,6 +87,7 @@ export function ReadingCard({
                     <StatusDropdown
                         status={reading.status}
                         onChange={onStatusChange}
+                        disabled={saving}
                     />
                     <Button
                         type="button"
