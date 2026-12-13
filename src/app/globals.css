@@ -13,6 +13,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../styles/theme.css";
+/* In a layer so our utilities win over Leaflet's styles inside the map. */
+@import "leaflet/dist/leaflet.css" layer(base);
 
 @custom-variant dark (&:is(.dark *));
 

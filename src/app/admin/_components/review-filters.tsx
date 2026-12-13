@@ -22,10 +22,10 @@ type Props = {
 
 export function ReviewFilters({ sites, filters, onChange }: Props) {
     return (
-        <div className="flex justify-end gap-2">
+        <div className="flex min-w-0 flex-1 justify-end gap-2">
             <NativeSelect
                 aria-label="Location"
-                className="w-auto"
+                className="min-w-0 shrink"
                 value={filters.siteId}
                 onChange={(e) =>
                     onChange({ ...filters, siteId: e.target.value })
@@ -40,7 +40,7 @@ export function ReviewFilters({ sites, filters, onChange }: Props) {
             </NativeSelect>
             <NativeSelect
                 aria-label="Date"
-                className="w-auto"
+                className="shrink-0"
                 value={filters.date}
                 onChange={(e) =>
                     onChange({
@@ -56,7 +56,7 @@ export function ReviewFilters({ sites, filters, onChange }: Props) {
             </NativeSelect>
             <NativeSelect
                 aria-label="Sort"
-                className="w-auto"
+                className="shrink-0"
                 value={filters.sort}
                 onChange={(e) =>
                     onChange({

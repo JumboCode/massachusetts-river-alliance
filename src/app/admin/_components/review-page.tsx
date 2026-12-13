@@ -171,8 +171,8 @@ export function ReviewPage({
 
             <section className="flex w-150.75 shrink-0 flex-col bg-muted pr-2 pb-3">
                 {/* Select all and filters */}
-                <div className="flex h-15.5 shrink-0 items-center justify-between pl-7.5">
-                    <div className="flex items-center gap-2.5">
+                <div className="flex h-15.5 shrink-0 items-center gap-4 pl-7.5">
+                    <div className="flex shrink-0 items-center gap-2.5">
                         <Checkbox
                             checked={
                                 visible.length > 0 &&
@@ -201,7 +201,7 @@ export function ReviewPage({
                         />
                         <Label
                             htmlFor="select-all"
-                            className="text-ui font-normal text-muted-foreground"
+                            className="text-ui font-normal whitespace-nowrap text-muted-foreground"
                         >
                             Select all
                         </Label>

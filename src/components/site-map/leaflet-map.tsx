@@ -12,7 +12,6 @@
 
 import { useEffect, useState } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import {
     MapContainer,
     Marker,
@@ -40,7 +39,7 @@ export type SiteMapProps = {
 
 // Leaflet's popup box is cleared so the content draws its own card.
 const POPUP_RESET =
-    "[&_.leaflet-popup-content]:m-0! [&_.leaflet-popup-content-wrapper]:rounded-none! [&_.leaflet-popup-content-wrapper]:bg-transparent! [&_.leaflet-popup-content-wrapper]:p-0! [&_.leaflet-popup-content-wrapper]:shadow-none! [&_.leaflet-popup-tip-container]:hidden";
+    "[&_.leaflet-popup-content]:m-0! [&_.leaflet-popup-content_p]:m-0 [&_.leaflet-popup-content-wrapper]:rounded-none! [&_.leaflet-popup-content-wrapper]:bg-transparent! [&_.leaflet-popup-content-wrapper]:p-0! [&_.leaflet-popup-content-wrapper]:shadow-none! [&_.leaflet-popup-tip-container]:hidden";
 
 function pinIcon(selected: boolean, count?: number) {
     return L.divIcon({
@@ -92,7 +91,7 @@ export default function LeafletMap({
             center={MA_CENTER}
             zoom={8}
             zoomControl={false}
-            className={cn("isolate size-full", POPUP_RESET)}
+            className={cn("isolate size-full font-sans text-body", POPUP_RESET)}
         >
             <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

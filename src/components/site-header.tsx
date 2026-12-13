@@ -6,7 +6,7 @@
  *           Date: 12/12/2026
  *
  *        Summary: Header on every page: logo, admin tabs, sign in or
- *                 out, and Submit measurement
+ *                 out, and Submit reading
  *
  **************************************************************/
 
@@ -98,7 +98,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                     </Button>
                 )}
                 <Button asChild>
-                    <Link href="/submit">Submit measurement</Link>
+                    <Link href="/submit">Submit reading</Link>
                 </Button>
             </div>
         </header>
