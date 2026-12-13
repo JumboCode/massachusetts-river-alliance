@@ -3,7 +3,8 @@
  *        src/app/admin/_components/review-page.tsx
  *
  *         Author: Zander, Aray, Will, Grant, Tanish, Micah
- *           Date: 11/10/2026
+ *         Edited: Tycho, Michele
+ *           Date: 11/17/2026
  *
  *        Summary: Review page layout and state: status tab, filters,
  *                 expanded row and selection
@@ -11,10 +12,6 @@
  **************************************************************/
 
 "use client";
-
-// The Sprint 6 tickets use the state and handlers below. Remove this once
-// they've all merged.
-/* eslint-disable @typescript-eslint/no-unused-vars -- Slots for tickets in progress. */
 
 import { useState } from "react";
 import type { Reading, Site, Status } from "@/lib/arcgis/schemas";
@@ -24,6 +21,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "./bulk-action-bar";
 import { Label } from "@/components/ui/label";
 import { RejectDialog } from "./reject-dialog";
+import { ReviewFilters } from "./review-filters";
+import { dateToMassTime } from "@/lib/time";
 
 export type Filters = {
     siteId: string;
@@ -36,6 +35,8 @@ export const DEFAULT_FILTERS: Filters = {
     date: "all",
     sort: "newest",
 };
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export function ReviewPage({
     readings: initialReadings,
@@ -85,7 +86,13 @@ export function ReviewPage({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ids, status: next, rejectReason }),
             });
-        } catch (error) {}
+            if (!response.ok) throw new Error(`Status ${response.status}`);
+        } catch {
+            setReadings(previous);
+            setSaveError("Couldn't save the status change. Try again.");
+        } finally {
+            setSaving(false);
+        }
     }
 
     // Rejecting needs a reason first, so open the dialog instead of saving
@@ -108,9 +115,10 @@ export function ReviewPage({
     }
 
     // Side effects of switching tabs or filters go in these handlers, not in
-    // a useEffect.
+    // a useEffect. Reset filters to default when tabs change.
     function changeTab(next: Status | "all") {
         setStatus(next);
+        setFilters(DEFAULT_FILTERS);
         setSelectedIds(new Set());
     }
 
@@ -119,9 +127,25 @@ export function ReviewPage({
         setSelectedIds(new Set());
     }
 
-    const visible = readings.filter(
-        (r) => status === "all" || r.status === status,
-    );
+    const visible = readings
+        .filter((r) => status === "all" || r.status === status)
+        .filter((r) => filters.siteId === "all" || r.siteId === filters.siteId)
+        .filter((r) => {
+            if (filters.date === "all") return true;
+            if (filters.date === "today") {
+                return (
+                    dateToMassTime(r.observedAt).date ===
+                    dateToMassTime(now).date
+                );
+            }
+            const days = filters.date === "week" ? 7 : 30;
+            return now.getTime() - r.observedAt.getTime() <= days * MS_PER_DAY;
+        })
+        .toSorted((a, b) =>
+            filters.sort === "newest"
+                ? b.observedAt.getTime() - a.observedAt.getTime()
+                : a.observedAt.getTime() - b.observedAt.getTime(),
+        );
     const checked = visible.filter((r) => selectedIds.has(r.id));
 
     const siteNameFor = (siteId: string) =>
@@ -175,6 +199,11 @@ export function ReviewPage({
                             Select all
                         </Label>
                     </div>
+                    <ReviewFilters
+                        sites={sites}
+                        filters={filters}
+                        onChange={changeFilters}
+                    />
                 </div>
 
                 {/* Readings card */}
@@ -256,4 +285,3 @@ export function ReviewPage({
         </main>
     );
 }
-/* eslint-enable @typescript-eslint/no-unused-vars -- End of the slots. */
