@@ -5,8 +5,8 @@
  *         Author: Zander
  *           Date: 12/12/2026
  *
- *        Summary: Public map with a card for each site and a details
- *                 panel for the site in ?station=
+ *        Summary: Public map: hover a site for its card, click it for
+ *                 the details panel (?station=)
  *
  **************************************************************/
 
@@ -14,7 +14,7 @@
 
 import { XIcon } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ApprovedReadingsTable } from "@/components/approved-readings-table";
 import { MeasurementHistoryChart } from "@/components/measurement-history-chart";
 import { SiteMap } from "@/components/site-map";
@@ -29,6 +29,7 @@ export function PublicMap({
     sites: Site[];
     readings: PublicReading[]; // approved, newest first
 }) {
+    const router = useRouter();
     const station = useSearchParams().get("station");
     const site = sites.find((s) => s.id === station);
     const readingsFor = (id: string) => readings.filter((r) => r.siteId === id);
@@ -39,7 +40,10 @@ export function PublicMap({
                 <SiteMap
                     sites={sites}
                     selectedId={site?.id}
-                    popup={(pin) => {
+                    onSelect={(id) =>
+                        router.push(`/?station=${id}`, { scroll: false })
+                    }
+                    card={(pin) => {
                         const full = sites.find((s) => s.id === pin.id);
                         return (
                             full && (

@@ -10,7 +10,7 @@
  *
  **************************************************************/
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
     MapContainer,
@@ -31,8 +31,8 @@ export type SiteMapProps = {
     sites: SiteMapSite[];
     selectedId?: string | null;
     onSelect?: (id: string) => void;
-    // Shown in a popup when a pin is clicked.
-    popup?: (site: SiteMapSite) => React.ReactNode;
+    // A card shown while hovering a pin (devices that can hover only).
+    card?: (site: SiteMapSite) => React.ReactNode;
     // A number drawn on each pin, by site id.
     counts?: Record<string, number>;
 };
@@ -54,6 +54,79 @@ function pinIcon(selected: boolean, count?: number) {
     });
 }
 
+const PIN_RADIUS = 16; // the 32px pin
+
+type Point = [number, number];
+// Which side of the line a→b the point p is on.
+const side = (p: Point, a: Point, b: Point) =>
+    (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+function inTriangle(p: Point, a: Point, b: Point, c: Point) {
+    const [d1, d2, d3] = [side(p, a, b), side(p, b, c), side(p, c, a)];
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+// The hover card stays open while the pointer is on the pin, on the card,
+// or in the triangle from the pin to the card's two nearest corners, so it
+// survives the trip from one to the other. Anywhere else closes it.
+function HoverCard({
+    site,
+    onClose,
+    children,
+}: {
+    site: SiteMapSite;
+    onClose: () => void;
+    children: React.ReactNode;
+}) {
+    const map = useMap();
+    const cardRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const latLng = L.latLng(site.latitude, site.longitude);
+        function track(e: PointerEvent) {
+            const r = cardRef.current?.getBoundingClientRect();
+            if (!r) return;
+            const box = map.getContainer().getBoundingClientRect();
+            const pin = map.latLngToContainerPoint(latLng);
+            const a: Point = [box.left + pin.x, box.top + pin.y];
+            const p: Point = [e.clientX, e.clientY];
+            const distance = (q: Point) => Math.hypot(q[0] - a[0], q[1] - a[1]);
+            const [b, c] = (
+                [
+                    [r.left, r.top],
+                    [r.right, r.top],
+                    [r.left, r.bottom],
+                    [r.right, r.bottom],
+                ] as Point[]
+            ).sort((m, n) => distance(m) - distance(n));
+            const onPin = distance(p) <= PIN_RADIUS;
+            const onCard =
+                p[0] >= r.left &&
+                p[0] <= r.right &&
+                p[1] >= r.top &&
+                p[1] <= r.bottom;
+            if (!onPin && !onCard && !inTriangle(p, a, b, c)) onClose();
+        }
+        const root = document.documentElement;
+        document.addEventListener("pointermove", track);
+        root.addEventListener("pointerleave", onClose);
+        return () => {
+            document.removeEventListener("pointermove", track);
+            root.removeEventListener("pointerleave", onClose);
+        };
+    }, [map, site, onClose]);
+
+    return (
+        <Popup
+            position={[site.latitude, site.longitude]}
+            closeButton={false}
+            autoPan={false}
+            offset={[0, -12]}
+        >
+            <div ref={cardRef}>{children}</div>
+        </Popup>
+    );
+}
+
 // Brings the selected site into view when it's off screen.
 function ShowSelected({ site }: { site?: SiteMapSite }) {
     const map = useMap();
@@ -71,10 +144,13 @@ export default function LeafletMap({
     sites,
     selectedId,
     onSelect,
-    popup,
+    card,
     counts,
 }: SiteMapProps) {
     const [live, setLive] = useState(false);
+    const [hoverId, setHoverId] = useState<string | null>(null);
+    const closeCard = useCallback(() => setHoverId(null), []);
+    const hovered = card && sites.find((s) => s.id === hoverId);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- Leaflet can't reuse a map container, so remount it after Back
@@ -105,16 +181,27 @@ export default function LeafletMap({
                     key={`${site.id}:${site.id === selectedId}:${counts?.[site.id] ?? 0}`}
                     position={[site.latitude, site.longitude]}
                     icon={pinIcon(site.id === selectedId, counts?.[site.id])}
-                    title={site.name}
-                    eventHandlers={{ click: () => onSelect?.(site.id) }}
-                >
-                    {popup && (
-                        <Popup closeButton={false} offset={[0, -12]}>
-                            {popup(site)}
-                        </Popup>
-                    )}
-                </Marker>
+                    eventHandlers={{
+                        // A name without title, whose browser tooltip
+                        // would double the hover card.
+                        add: (e) =>
+                            (e.target as L.Marker)
+                                .getElement()
+                                ?.setAttribute("aria-label", site.name),
+                        click: () => onSelect?.(site.id),
+                        mouseover: () => {
+                            if (window.matchMedia("(hover: hover)").matches) {
+                                setHoverId(site.id);
+                            }
+                        },
+                    }}
+                />
             ))}
+            {hovered && card && (
+                <HoverCard key={hovered.id} site={hovered} onClose={closeCard}>
+                    {card(hovered)}
+                </HoverCard>
+            )}
         </MapContainer>
     );
 }
