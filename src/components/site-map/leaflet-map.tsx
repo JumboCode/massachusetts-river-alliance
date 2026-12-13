@@ -41,17 +41,33 @@ export type SiteMapProps = {
 const POPUP_RESET =
     "[&_.leaflet-popup-content]:m-0! [&_.leaflet-popup-content_p]:m-0 [&_.leaflet-popup-content-wrapper]:rounded-none! [&_.leaflet-popup-content-wrapper]:bg-transparent! [&_.leaflet-popup-content-wrapper]:p-0! [&_.leaflet-popup-content-wrapper]:shadow-none! [&_.leaflet-popup-tip-container]:hidden";
 
+// Figma Map/Station Marker, 32px. Default: white with a 3px navy ring.
+// Selected: primary with a 4px white ring and a 10px navy core. Not in the
+// Figma: the admin count (replaces the core) and hover, which darkens the
+// white center. Cached so a re-render keeps the same element (and its
+// hover).
+const icons = new Map<string, L.DivIcon>();
 function pinIcon(selected: boolean, count?: number) {
-    return L.divIcon({
-        className: cn(
-            "flex! items-center justify-center rounded-full border-3 border-foreground text-meta font-semibold",
-            selected
-                ? "bg-primary text-primary-foreground"
-                : "bg-card text-foreground",
-        ),
-        html: count ? String(count) : "",
-        iconSize: [32, 32],
-    });
+    const key = `${selected}:${count ?? ""}`;
+    let icon = icons.get(key);
+    if (!icon) {
+        icon = L.divIcon({
+            className: cn(
+                "flex! items-center justify-center rounded-full text-meta font-semibold text-heading-foreground",
+                selected
+                    ? "border-4 border-card bg-primary"
+                    : "border-3 border-heading-foreground bg-card hover:bg-muted",
+            ),
+            html: count
+                ? String(count)
+                : selected
+                  ? '<span class="size-2.5 rounded-full bg-heading-foreground"></span>'
+                  : "",
+            iconSize: [32, 32],
+        });
+        icons.set(key, icon);
+    }
+    return icon;
 }
 
 const PIN_RADIUS = 16; // the 32px pin
