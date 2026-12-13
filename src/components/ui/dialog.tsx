@@ -30,6 +30,12 @@ function DialogTrigger({
     return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+function DialogClose({
+    ...props
+}: React.ComponentProps<typeof DialogPrimitive.Close>) {
+    return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
+}
+
 function DialogPortal({
     ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
@@ -118,4 +124,11 @@ function DialogDescription({
     );
 }
 
-export { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger };
+export {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+};

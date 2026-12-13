@@ -115,6 +115,12 @@ export function ReviewPage({
         setRejectIds(null);
     }
 
+    // Only removes them from the page for now: the backend has no delete yet,
+    // so they come back on reload.
+    function deleteReadings(ids: string[]) {
+        setReadings((prev) => prev.filter((r) => !ids.includes(r.id)));
+    }
+
     // Side effects of switching tabs or filters go in these handlers, not in
     // a useEffect. Reset filters to default when tabs change.
     function changeTab(next: Status | "all") {
@@ -291,6 +297,16 @@ export function ReviewPage({
                             }}
                             onReject={() =>
                                 setRejectIds(checked.map((r) => r.id))
+                            }
+                            onDelete={
+                                status === "rejected"
+                                    ? () => {
+                                          deleteReadings(
+                                              checked.map((r) => r.id),
+                                          );
+                                          setSelectedIds(new Set());
+                                      }
+                                    : undefined
                             }
                         />
                     )}
