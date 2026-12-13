@@ -10,7 +10,7 @@
  *
  **************************************************************/
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import {
     MapContainer,
@@ -95,6 +95,12 @@ function HoverCard({
 }) {
     const map = useMap();
     const cardRef = useRef<HTMLDivElement>(null);
+    // react-leaflet closes and reopens a popup whenever its position is a
+    // new array, which made the card blink on every re-render.
+    const position = useMemo<[number, number]>(
+        () => [site.latitude, site.longitude],
+        [site.latitude, site.longitude],
+    );
 
     useEffect(() => {
         const latLng = L.latLng(site.latitude, site.longitude);
@@ -133,8 +139,11 @@ function HoverCard({
 
     return (
         <Popup
-            position={[site.latitude, site.longitude]}
+            position={position}
             closeButton={false}
+            // Leaflet closes popups on any map click, a pin's included. The
+            // card closes by the pointer leaving instead.
+            closeOnClick={false}
             autoPan={false}
             offset={[0, -12]}
         >
@@ -194,7 +203,7 @@ export default function LeafletMap({
             <ShowSelected site={sites.find((s) => s.id === selectedId)} />
             {sites.map((site) => (
                 <Marker
-                    key={`${site.id}:${site.id === selectedId}:${counts?.[site.id] ?? 0}`}
+                    key={`${site.id}:${counts?.[site.id] ?? 0}`}
                     position={[site.latitude, site.longitude]}
                     icon={pinIcon(site.id === selectedId, counts?.[site.id])}
                     eventHandlers={{
