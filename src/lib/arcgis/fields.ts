@@ -11,7 +11,7 @@
 
 import { z } from "zod";
 import { STATUSES } from "./schemas";
-import type { NewReading, Reading, Site } from "./schemas";
+import type { NewReading, Reading, Site, ReadingFilters } from "./schemas";
 
 const text = z.string().nullable().optional();
 const number = z.number().nullable().optional();
@@ -107,4 +107,27 @@ export function siteFromFeature(feature: unknown): Site {
         latitude: geometry.y,
         longitude: geometry.x,
     };
+}
+
+// protects against bad input
+export function buildWhere(filters: ReadingFilters = {}): string {
+    const conditions: string[] = [];
+
+    if (filters.status !== undefined) {
+        const status = z.enum(STATUSES).parse(filters.status);
+        conditions.push(`status = '${status}'`);
+    }
+
+    if (filters.siteId !== undefined) {
+        if (/^[\w-]+$/.test(filters.siteId)) {
+            conditions.push(`siteId = '${filters.siteId}'`);
+        } else {
+            conditions.push("1=0");
+        }
+    }
+
+    if (conditions.length === 0) {
+        return "1=1";
+    }
+    return conditions.join(" AND ");
 }

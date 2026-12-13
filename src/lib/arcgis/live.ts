@@ -14,6 +14,11 @@ import "server-only";
 import { ApiKeyManager } from "@esri/arcgis-rest-request";
 import { env } from "@/lib/env";
 import type * as fake from "./fake";
+import {
+    queryAllFeatures,
+    queryFeatures,
+} from "@esri/arcgis-rest-feature-service";
+import { siteFromFeature, buildWhere, readingFromAttributes } from "./fields";
 
 // Use fields.ts to convert what ArcGIS returns.
 
@@ -34,13 +39,61 @@ function notBuilt(name: string): never {
     );
 }
 
-export const getSites: typeof fake.getSites = async () => notBuilt("getSites");
+export const getSites: typeof fake.getSites = async () => {
+    const { authentication, sitesUrl } = arcgisConfig();
 
-export const getReadings: typeof fake.getReadings = async () =>
-    notBuilt("getReadings");
+    const result = await queryAllFeatures({
+        url: sitesUrl,
+        authentication,
+        where: "1=1",
+        orderByFields: "name",
+        outSR: { wkid: 4326 },
+        returnGeometry: true,
+    });
 
-export const getReading: typeof fake.getReading = async () =>
-    notBuilt("getReading");
+    return result.features.map(siteFromFeature);
+};
+
+export const getReadings: typeof fake.getReadings = async (filters = {}) => {
+    const { authentication, submissionsUrl } = arcgisConfig();
+
+    const result = await queryAllFeatures({
+        url: submissionsUrl,
+        authentication,
+        where: buildWhere(filters),
+        orderByFields: "observedAt DESC, OBJECTID DESC",
+        returnGeometry: false,
+    });
+
+    return result.features.map((feature) =>
+        readingFromAttributes(feature.attributes),
+    );
+};
+
+export const getReading: typeof fake.getReading = async (id) => {
+    if (!/^\d+$/.test(id)) {
+        return null;
+    }
+
+    const { authentication, submissionsUrl } = arcgisConfig();
+
+    const result = await queryFeatures({
+        url: submissionsUrl,
+        authentication,
+        objectIds: [Number(id)],
+        returnGeometry: false,
+    });
+
+    if (!("features" in result)) {
+        return null;
+    }
+
+    const feature = result.features[0];
+    if (feature === undefined) {
+        return null;
+    }
+    return readingFromAttributes(feature.attributes);
+};
 
 export const createReading: typeof fake.createReading = async () =>
     notBuilt("createReading");

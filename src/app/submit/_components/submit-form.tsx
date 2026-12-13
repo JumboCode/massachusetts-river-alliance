@@ -17,6 +17,7 @@ import { useState } from "react";
 import { FormCard } from "@/components/form-card";
 import { PhotoUpload } from "@/components/photo-upload";
 import { SiteSelect } from "@/components/site-select";
+import type { Site } from "@/lib/arcgis/schemas";
 import {
     Select,
     SelectContent,
@@ -90,7 +91,13 @@ function TimeColumn({
 }
 
 // `now` is today's date and time in Massachusetts, from the server.
-export function SubmitForm({ now }: { now: { date: string; time: string } }) {
+export function SubmitForm({
+    now,
+    sites,
+}: {
+    now: { date: string; time: string };
+    sites: Site[];
+}) {
     const [monitorName, setMonitorName] = useState("");
     const [monitorEmail, setMonitorEmail] = useState("");
     const [date, setDate] = useState(now.date);
@@ -222,6 +229,7 @@ export function SubmitForm({ now }: { now: { date: string; time: string } }) {
                         )}
                     </Field>
                     <SiteSelect
+                        sites={sites}
                         value={site}
                         onChange={setSite}
                         error={errors.siteId?.[0] ?? ""}

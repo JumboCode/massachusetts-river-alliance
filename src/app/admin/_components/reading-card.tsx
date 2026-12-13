@@ -12,7 +12,6 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 import type { Reading, Status } from "@/lib/arcgis/schemas";
-import { SITES } from "@/lib/sites";
 import { formatMassTime } from "@/lib/time";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,6 +27,7 @@ const STATUS_LABELS: Record<Status, string> = {
 
 export function ReadingCard({
     reading,
+    siteName,
     expanded,
     onToggleExpand,
     checked,
@@ -35,14 +35,13 @@ export function ReadingCard({
     onStatusChange,
 }: {
     reading: Reading;
+    siteName: string;
     expanded: boolean;
     onToggleExpand: () => void;
     checked: boolean;
     onCheckedChange: (checked: boolean) => void;
     onStatusChange: (status: Status) => void;
 }) {
-    const siteName =
-        SITES.find((s) => s.id === reading.siteId)?.name ?? reading.siteId;
     const detailsId = `reading-details-${reading.id}`;
     return (
         <div

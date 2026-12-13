@@ -11,7 +11,7 @@
  **************************************************************/
 import Link from "next/link";
 import type { PublicReading } from "@/lib/arcgis/schemas";
-import type { Site } from "@/lib/sites";
+import type { Site } from "@/lib/arcgis/schemas";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatMassTime } from "@/lib/time";

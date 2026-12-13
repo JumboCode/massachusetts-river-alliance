@@ -11,6 +11,7 @@
 
 import { z } from "zod";
 import { submissionSchema } from "@/lib/arcgis/schemas";
+import { isActiveSite, SITE_NOT_ACTIVE } from "@/lib/arcgis";
 
 export async function POST(request: Request) {
     const bodyResult = await request.json().catch(() => null);
@@ -33,6 +34,13 @@ export async function POST(request: Request) {
                     ? { form: ["Invalid request"] }
                     : fieldErrors,
             },
+            { status: 400 },
+        );
+    }
+
+    if (!(await isActiveSite(result.data.siteId))) {
+        return Response.json(
+            { errors: { siteId: [SITE_NOT_ACTIVE] } },
             { status: 400 },
         );
     }
