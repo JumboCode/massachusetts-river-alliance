@@ -6,8 +6,11 @@
  *           Date: 10/18/2026
  *      Edited by: Micah
  *           Date: 11/10/2026
+ *      Edited by: Vienna and Micah
+ *           Date: 12/12/2026
  *
- *        Summary: Admin login page
+ *        Summary: Admin login page. Updated to have a fake admin sign-in if
+ *                 using fake data on 12/12.
  *
  **************************************************************/
 

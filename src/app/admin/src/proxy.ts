@@ -1,3 +1,13 @@
+/***************************************************************
+ *
+ *                src/app/admin/src/proxy.ts
+ *
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
+ *
+ *        Summary: Redirects based on information inside the session cookie.
+ *
+ **************************************************************/
 import { NextResponse, type NextRequest } from "next/server";
 import { hasValidSession } from "@/lib/auth";
 

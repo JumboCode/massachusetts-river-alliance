@@ -1,3 +1,18 @@
+/***************************************************************
+ *
+ *                src/lib/auth.ts
+ *
+ *         Authors: Micah and Vienna
+ *           Date: 12/12/2026
+ *
+ *        Summary: Gets the current session information and determines whether
+ *                 the user is an admin or not. Destroys session information
+ *                 upon signout.
+ *
+ *                 Also implements a fake admin for development purposes.
+ *
+ **************************************************************/
+
 import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";

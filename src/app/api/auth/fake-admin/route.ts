@@ -1,3 +1,14 @@
+/***************************************************************
+ *
+ *                src/app/api/auth/fake-admin/route.ts
+ *
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
+ *
+ *        Summary: Contains the API request for signing in as a fake admin.
+ *
+ **************************************************************/
+
 import { NextResponse } from "next/server";
 import { fakeAdminAllowed, signInAsFakeAdmin } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";

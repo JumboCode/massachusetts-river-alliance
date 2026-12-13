@@ -1,3 +1,14 @@
+/***************************************************************
+ *
+ *                src/lib/auth.test.ts
+ *
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
+ *
+ *        Summary: Contains tests for admin page redirects
+ *
+ **************************************************************/
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sealData } from "iron-session";
 

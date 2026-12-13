@@ -3,7 +3,8 @@
  *                src/lib/env.ts
  *
  *         Author: Zander
- *           Date: 12/01/2026
+ *         Updated by: Micah and Vienna
+ *           Date: 12/12/2026
  *
  *        Summary: Reads and checks environment variables on the server
  *

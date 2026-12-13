@@ -1,3 +1,14 @@
+/***************************************************************
+ *
+ *                src/lib/safe-next.ts
+ *
+ *         Author: Vienna and Micah
+ *           Date: 12/12/2026
+ *
+ *        Summary: Redirects to admin page by default.
+ *
+ **************************************************************/
+
 const FALLBACK = "/admin";
 
 export function safeNext(value: unknown): string {
