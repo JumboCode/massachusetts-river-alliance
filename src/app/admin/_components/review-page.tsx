@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { RejectDialog } from "./reject-dialog";
 import { ReviewFilters } from "./review-filters";
 import { dateToMassTime } from "@/lib/time";
+import { SiteMap } from "@/components/site-map";
 
 export type Filters = {
     siteId: string;
@@ -146,6 +147,12 @@ export function ReviewPage({
                 ? b.observedAt.getTime() - a.observedAt.getTime()
                 : a.observedAt.getTime() - b.observedAt.getTime(),
         );
+    const pendingBySite: Record<string, number> = {};
+    for (const r of readings) {
+        if (r.status === "pending") {
+            pendingBySite[r.siteId] = (pendingBySite[r.siteId] ?? 0) + 1;
+        }
+    }
     const checked = visible.filter((r) => selectedIds.has(r.id));
 
     const siteNameFor = (siteId: string) =>
@@ -272,8 +279,24 @@ export function ReviewPage({
                 </div>
             </section>
 
-            {/* Map */}
-            <section className="flex-1"></section>
+            {/* Map: pending count on each site; click to filter by it */}
+            <section className="relative flex-1">
+                <div className="absolute inset-0">
+                    <SiteMap
+                        sites={sites}
+                        selectedId={
+                            filters.siteId === "all" ? null : filters.siteId
+                        }
+                        counts={pendingBySite}
+                        onSelect={(id) =>
+                            changeFilters({
+                                ...filters,
+                                siteId: filters.siteId === id ? "all" : id,
+                            })
+                        }
+                    />
+                </div>
+            </section>
             {rejectIds && (
                 <RejectDialog
                     count={rejectIds.length}
