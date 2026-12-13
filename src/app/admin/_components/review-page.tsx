@@ -107,7 +107,7 @@ export function ReviewPage({
 
     function confirmReject(reason: string) {
         if (!rejectIds) return;
-        updateStatus(rejectIds, "rejected", reason);
+        updateStatus(toReject, "rejected", reason);
         setSelectedIds(
             (prev) =>
                 new Set([...prev].filter((id) => !rejectIds.includes(id))),
@@ -147,6 +147,13 @@ export function ReviewPage({
                 ? b.observedAt.getTime() - a.observedAt.getTime()
                 : a.observedAt.getTime() - b.observedAt.getTime(),
         );
+    // Bulk actions skip readings that already have the status.
+    const idsChangingTo = (next: Status) =>
+        checked.filter((r) => r.status !== next).map((r) => r.id);
+    const toReject = (rejectIds ?? []).filter(
+        (id) => readings.find((r) => r.id === id)?.status !== "rejected",
+    );
+
     const pendingBySite: Record<string, number> = {};
     for (const r of readings) {
         if (r.status === "pending") {
@@ -277,7 +284,7 @@ export function ReviewPage({
                             onClear={() => setSelectedIds(new Set())}
                             onApprove={() => {
                                 updateStatus(
-                                    checked.map((r) => r.id),
+                                    idsChangingTo("approved"),
                                     "approved",
                                 );
                                 setSelectedIds(new Set());
@@ -310,7 +317,7 @@ export function ReviewPage({
             </section>
             {rejectIds && (
                 <RejectDialog
-                    count={rejectIds.length}
+                    count={toReject.length}
                     saving={saving}
                     onCancel={() => setRejectIds(null)}
                     onReject={confirmReject}
