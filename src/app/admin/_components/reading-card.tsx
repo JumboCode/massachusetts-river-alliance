@@ -54,6 +54,7 @@ export function ReadingCard({
         >
             <div
                 onClick={(event) => {
+                    // Clicking the row selects it; only the arrow shows details.
                     // Buttons and menu items handle their own clicks.
                     const target = event.target as Element;
                     if (target.closest("button, [role^='menuitem']")) return;
