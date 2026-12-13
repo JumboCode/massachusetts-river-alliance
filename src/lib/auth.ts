@@ -1,19 +1,8 @@
-/***************************************************************
- *
- *                src/lib/auth.ts
- *
- *         Author: Zander
- *           Date: 12/01/2026
- *
- *        Summary: Who is signed in, and the admin check for admin
- *                 pages and API routes
- *
- **************************************************************/
-
 import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { getIronSession, type SessionOptions } from "iron-session";
+import { redirect } from "next/navigation";
+import { getIronSession, unsealData, type SessionOptions } from "iron-session";
 import { env } from "@/lib/env";
 
 export type Session = {
@@ -24,14 +13,13 @@ export type Session = {
 
 type Provider = "fake";
 type StoredSession = Session & { provider: Provider };
-const COOKIE_NAME = "mra_session";
-const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
 
+const COOKIE_NAME = "mra_session";
+const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const DEV_PASSWORD = "dev-only-session-password-do-not-use-in-production";
 
 function getSessionOptions(): SessionOptions {
     const isProduction = env.NODE_ENV === "production";
-
     const password =
         env.SESSION_SECRET ?? (isProduction ? undefined : DEV_PASSWORD);
 
@@ -58,15 +46,19 @@ async function getIron() {
     );
 }
 
+export function fakeAdminAllowed(): boolean {
+    return env.ARCGIS_DATA !== "prod" && env.NODE_ENV !== "production";
+}
+
 export async function getSession(): Promise<Session | null> {
     await connection();
 
     const session = await getIron();
     const user = session.user;
 
-    if (!user) {
-        return null;
-    }
+    if (!user) return null;
+
+    if (user.provider === "fake" && !fakeAdminAllowed()) return null;
 
     return {
         username: user.username,
@@ -75,25 +67,45 @@ export async function getSession(): Promise<Session | null> {
     };
 }
 
-export async function createSession(user: Session): Promise<void> {
+export async function signInAsFakeAdmin(): Promise<void> {
+    if (!fakeAdminAllowed()) {
+        throw new Error("Fake admin sign-in is not allowed.");
+    }
+
     const session = await getIron();
     session.user = {
-        username: user.username,
-        displayName: user.displayName,
+        username: "fake-admin",
+        displayName: "Fake admin",
         isAdmin: true,
         provider: "fake",
     };
     await session.save();
 }
 
-export async function destroySession(): Promise<void> {
+export async function signOut(): Promise<void> {
     const session = await getIron();
     session.destroy();
 }
 
-// The first line of every admin page and admin API route.
+export async function hasValidSession(
+    cookieValue: string | undefined,
+): Promise<boolean> {
+    if (!cookieValue) return false;
+
+    const { password } = getSessionOptions(); // throws if misconfigured
+
+    // Returns {} for a bad cookie, so no try/catch is needed.
+    const data = await unsealData<{ user?: StoredSession }>(cookieValue, {
+        password,
+        ttl: SESSION_TTL_SECONDS,
+    });
+    if (!data.user) return false;
+    if (data.user.provider === "fake" && !fakeAdminAllowed()) return false;
+    return true;
+}
+
 export async function requireAdmin(): Promise<Session> {
     const session = await getSession();
-    if (!session?.isAdmin) throw new Error("Admin sign-in required");
+    if (!session?.isAdmin) redirect("/login");
     return session;
 }
